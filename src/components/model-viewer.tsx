@@ -1,0 +1,286 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+type ModelViewerProps = {
+  src: string;
+  className?: string;
+  /** Accessible label for the canvas region. */
+  label?: string;
+};
+
+type ViewerApi = {
+  reset: () => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+};
+
+function disposeObject(root: THREE.Object3D) {
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (mesh.isMesh) {
+      mesh.geometry?.dispose();
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of materials) {
+        if (!material) continue;
+        for (const key of Object.keys(material) as (keyof THREE.Material)[]) {
+          const value = material[key];
+          if (value && typeof value === "object" && "minFilter" in (value as object)) {
+            (value as THREE.Texture).dispose();
+          }
+        }
+        material.dispose();
+      }
+    }
+  });
+}
+
+export function ModelViewer({
+  src,
+  className = "",
+  label = "Interactive 3D model",
+}: ModelViewerProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const apiRef = useRef<ViewerApi | null>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+
+    let disposed = false;
+    let frameId = 0;
+    let modelRoot: THREE.Object3D | null = null;
+
+    setStatus("loading");
+    setErrorMessage(null);
+
+    const width = host.clientWidth || 640;
+    const height = host.clientHeight || 480;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xffffff);
+
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.01, 200);
+    camera.position.set(1.8, 1.2, 2.2);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.touchAction = "none";
+    host.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = environment;
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.35);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xd0d0d0, 0.55);
+    const key = new THREE.DirectionalLight(0xffffff, 1.15);
+    key.position.set(4.5, 7, 3.5);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.45);
+    fill.position.set(-5, 2.5, -2);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.55);
+    rim.position.set(-2, 4, -5);
+    scene.add(ambient, hemi, key, fill, rim);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = true;
+    controls.minDistance = 0.35;
+    controls.maxDistance = 12;
+    controls.target.set(0, 0, 0);
+
+    const initialCamera = camera.position.clone();
+    const initialTarget = controls.target.clone();
+
+    const fitCameraToObject = (object: THREE.Object3D) => {
+      const box = new THREE.Box3().setFromObject(object);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+
+      object.position.sub(center);
+
+      const fittedBox = new THREE.Box3().setFromObject(object);
+      const fittedSize = fittedBox.getSize(new THREE.Vector3());
+      const maxDim = Math.max(fittedSize.x, fittedSize.y, fittedSize.z) || 1;
+      const fov = THREE.MathUtils.degToRad(camera.fov);
+      const distance = (maxDim / (2 * Math.tan(fov / 2))) * 1.55;
+
+      camera.near = Math.max(distance / 100, 0.01);
+      camera.far = Math.max(distance * 100, 50);
+      camera.updateProjectionMatrix();
+
+      camera.position.set(distance * 0.85, distance * 0.55, distance * 0.95);
+      controls.target.set(0, 0, 0);
+      controls.minDistance = maxDim * 0.35;
+      controls.maxDistance = maxDim * 8;
+      controls.update();
+
+      initialCamera.copy(camera.position);
+      initialTarget.copy(controls.target);
+      void size;
+    };
+
+    apiRef.current = {
+      reset: () => {
+        camera.position.copy(initialCamera);
+        controls.target.copy(initialTarget);
+        controls.update();
+      },
+      zoomIn: () => {
+        const offset = camera.position.clone().sub(controls.target);
+        camera.position.copy(controls.target).add(offset.multiplyScalar(0.82));
+        controls.update();
+      },
+      zoomOut: () => {
+        const offset = camera.position.clone().sub(controls.target);
+        camera.position.copy(controls.target).add(offset.multiplyScalar(1.22));
+        controls.update();
+      },
+    };
+
+    const loader = new GLTFLoader();
+    loader.load(
+      src,
+      (gltf) => {
+        if (disposed) {
+          disposeObject(gltf.scene);
+          return;
+        }
+        modelRoot = gltf.scene;
+        scene.add(modelRoot);
+        fitCameraToObject(modelRoot);
+        setStatus("ready");
+      },
+      undefined,
+      (error) => {
+        if (disposed) return;
+        console.error("Failed to load GLB:", error);
+        setStatus("error");
+        setErrorMessage("Unable to load 3D model.");
+      },
+    );
+
+    const resize = () => {
+      if (!host) return;
+      const nextWidth = host.clientWidth;
+      const nextHeight = host.clientHeight;
+      if (nextWidth === 0 || nextHeight === 0) return;
+      camera.aspect = nextWidth / nextHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(nextWidth, nextHeight, false);
+    };
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(host);
+
+    const renderLoop = () => {
+      frameId = window.requestAnimationFrame(renderLoop);
+      controls.update();
+      renderer.render(scene, camera);
+    };
+    renderLoop();
+
+    return () => {
+      disposed = true;
+      window.cancelAnimationFrame(frameId);
+      resizeObserver.disconnect();
+      apiRef.current = null;
+      controls.dispose();
+      if (modelRoot) {
+        scene.remove(modelRoot);
+        disposeObject(modelRoot);
+      }
+      environment.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentElement === host) {
+        host.removeChild(renderer.domElement);
+      }
+    };
+  }, [src]);
+
+  return (
+    <div className={`relative isolate overflow-hidden bg-white ${className}`}>
+      <div
+        ref={hostRef}
+        className="absolute inset-0"
+        role="img"
+        aria-label={label}
+      />
+
+      {status === "loading" ? (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-white/80">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">
+            Loading model…
+          </p>
+        </div>
+      ) : null}
+
+      {status === "error" ? (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-white px-4">
+          <p className="text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">
+            {errorMessage}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-4">
+        <p className="max-w-[12rem] text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/55 sm:max-w-none sm:text-[10px]">
+          Drag to rotate · Scroll to zoom
+        </p>
+        <div className="pointer-events-auto flex gap-1.5">
+          <ControlButton label="Zoom out" onClick={() => apiRef.current?.zoomOut()}>
+            −
+          </ControlButton>
+          <ControlButton label="Zoom in" onClick={() => apiRef.current?.zoomIn()}>
+            +
+          </ControlButton>
+          <ControlButton label="Reset view" onClick={() => apiRef.current?.reset()}>
+            Reset
+          </ControlButton>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ControlButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="border border-line bg-white px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-placeholder sm:text-[10px]"
+    >
+      {children}
+    </button>
+  );
+}
