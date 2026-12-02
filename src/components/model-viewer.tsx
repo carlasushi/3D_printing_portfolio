@@ -278,7 +278,7 @@ function ControlButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="border border-line bg-white px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-placeholder sm:text-[10px]"
+      className="bg-white px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-placeholder sm:text-[10px]"
     >
       {children}
     </button>

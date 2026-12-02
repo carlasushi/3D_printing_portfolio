@@ -5,15 +5,12 @@ type ProjectMatrixProps = {
   projects: Project[];
 };
 
+/** Browseable project list: collapsed teasers, expand into INPUT → PROCESS → OUTPUT. */
 export function ProjectMatrix({ projects }: ProjectMatrixProps) {
   return (
-    <div className="mt-10 flex flex-col gap-10 sm:mt-14 sm:gap-12">
-      {projects.map((project, index) => (
-        <ProjectRow
-          key={project.id}
-          project={project}
-          showDivider={index < projects.length - 1}
-        />
+    <div className="mt-10 flex flex-col sm:mt-14">
+      {projects.map((project) => (
+        <ProjectRow key={project.id} project={project} />
       ))}
     </div>
   );

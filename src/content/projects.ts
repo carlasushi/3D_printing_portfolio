@@ -6,6 +6,8 @@ export type MediaEmphasis = "primary" | "secondary" | "sole";
 export type MediaFrame = {
   label: string;
   emphasis: MediaEmphasis;
+  imageHref?: string;
+  caption?: string;
 };
 
 export type SpecificationEntry = {
@@ -42,10 +44,20 @@ export type ProcessStep = {
   specifications?: Specification[];
 };
 
+/**
+ * Repeatable project unit: collapsed browse row + expandable INPUT → PROCESS → OUTPUT matrix.
+ * Add a project by appending another `createProject(...)` entry.
+ */
 export type Project = {
   id: string;
   index: string;
   title: string;
+  /** One-line hook shown while collapsed — why someone should expand. */
+  teaser: string;
+  /** Compact signals under the teaser (material, process, place). */
+  signals?: string[];
+  /** Open on first load. Prefer one featured project. */
+  defaultExpanded?: boolean;
   stages: ProcessStep[];
 };
 
@@ -81,20 +93,20 @@ export function withSpecificationValues(
   );
 }
 
-/** Shared four-stage template. Override values per project without rewriting layout. */
+/** Shared three-stage template. Override values per project without rewriting layout. */
 export function createProjectStages(
-  overrides: Partial<Record<"01" | "02" | "03" | "04", Partial<ProcessStep>>> = {},
+  overrides: Partial<Record<"01" | "02" | "03", Partial<ProcessStep>>> = {},
 ): ProcessStep[] {
   const stages: ProcessStep[] = [
     {
       number: "01",
-      title: "STL MODEL",
+      title: "INPUT",
       frames: [{ label: "3D model preview", emphasis: "primary" }],
       specifications: stage01Specifications,
     },
     {
       number: "02",
-      title: "FDM PRINT",
+      title: "PROCESS",
       frames: [
         { label: "Photograph", emphasis: "primary" },
         { label: "Technical drawing or slicer screenshot", emphasis: "secondary" },
@@ -110,18 +122,13 @@ export function createProjectStages(
     },
     {
       number: "03",
-      title: "PLASTER MOLD",
-      frames: [{ label: "Image", emphasis: "sole" }],
-    },
-    {
-      number: "04",
-      title: "FINAL OBJECT",
+      title: "OUTPUT",
       frames: [{ label: "Image", emphasis: "sole" }],
     },
   ];
 
   return stages.map((stage) => {
-    const override = overrides[stage.number as "01" | "02" | "03" | "04"];
+    const override = overrides[stage.number as "01" | "02" | "03"];
     if (!override) return stage;
 
     return {
@@ -135,16 +142,50 @@ export function createProjectStages(
   });
 }
 
+type CreateProjectConfig = {
+  id: string;
+  index: string;
+  title: string;
+  teaser: string;
+  signals?: string[];
+  defaultExpanded?: boolean;
+  stages?: Partial<Record<"01" | "02" | "03", Partial<ProcessStep>>>;
+};
+
+/** Factory: same INPUT → PROCESS → OUTPUT skeleton for every project. */
+export function createProject({
+  id,
+  index,
+  title,
+  teaser,
+  signals,
+  defaultExpanded = false,
+  stages,
+}: CreateProjectConfig): Project {
+  return {
+    id,
+    index,
+    title,
+    teaser,
+    signals,
+    defaultExpanded,
+    stages: createProjectStages(stages),
+  };
+}
+
 /**
- * Add a project by appending another entry.
- * Use createProjectStages() and optionally pass specification values.
+ * Portfolio list. Append the next object with `createProject(...)`.
+ * Collapsed rows browse the catalog; expand to open the full matrix.
  */
 export const projects: Project[] = [
-  {
+  createProject({
     id: "cancer-crab",
     index: "PROJECT 01",
-    title: "CANCER CRAB",
-    stages: createProjectStages({
+    title: "CRAB",
+    teaser: "Cone 10 glazed porcelain from a three-part PLA mold enclosure.",
+    signals: ["Kyoto", "Thin-wall 0.8 mm", "Heat-assisted demold"],
+    defaultExpanded: true,
+    stages: {
       "01": {
         model: {
           glb: "/models/crab/crab.glb",
@@ -161,6 +202,76 @@ export const projects: Project[] = [
         specifications: [],
         fdmCaseStudy: cancerCrabFdmCaseStudy,
       },
-    }),
-  },
+      "03": {
+        frames: [
+          {
+            label: "CRAB SCULPTURE STUDY",
+            emphasis: "sole",
+            imageHref: "/images/crab/crab-sculpture-study.jpg",
+            caption: "Cone 10 glazed porcelain · Made in Kyoto.",
+          },
+        ],
+      },
+    },
+  }),
+  createProject({
+    id: "doll",
+    index: "PROJECT 02",
+    title: "DOLL",
+    teaser: "Articulated porcelain body — mold geometry scaffolded, matrix pending.",
+    signals: ["Slip cast", "Multi-part mold", "Placeholder"],
+    stages: {
+      "01": {
+        frames: [{ label: "Doll sculpt preview", emphasis: "primary" }],
+        specifications: withSpecificationValues(stage01Specifications, {
+          Dimensions: "—",
+        }),
+      },
+      "02": {
+        frames: [
+          { label: "Mold / slicer evidence", emphasis: "primary" },
+          { label: "Print arrangement", emphasis: "secondary" },
+        ],
+      },
+      "03": {
+        frames: [
+          {
+            label: "Finished porcelain",
+            emphasis: "sole",
+            caption: "Output study — content forthcoming.",
+          },
+        ],
+      },
+    },
+  }),
+  createProject({
+    id: "thermos",
+    index: "PROJECT 03",
+    title: "THERMOS",
+    teaser: "Insulated vessel form — next in the mold-to-porcelain sequence.",
+    signals: ["Vessel", "Mold enclosure", "Placeholder"],
+    stages: {
+      "01": {
+        frames: [{ label: "Thermos sculpt preview", emphasis: "primary" }],
+        specifications: withSpecificationValues(stage01Specifications, {
+          Dimensions: "—",
+        }),
+      },
+      "02": {
+        frames: [
+          { label: "Mold / slicer evidence", emphasis: "primary" },
+          { label: "Print arrangement", emphasis: "secondary" },
+        ],
+      },
+      "03": {
+        frames: [
+          {
+            label: "Finished porcelain",
+            emphasis: "sole",
+            caption: "Output study — content forthcoming.",
+          },
+        ],
+      },
+    },
+  }),
 ];

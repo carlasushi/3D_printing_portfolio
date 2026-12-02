@@ -17,22 +17,45 @@ export type OptimizationBlock = {
 export type EvidenceImage = {
   label: string;
   description: string;
+  imageHref?: string;
+  downloadHref?: string;
+  downloadFileName?: string;
+  downloadLabel?: string;
 };
 
 export type ScriptAccordion = {
   heading: string;
   subtitle: string;
   source: string;
+  downloadHref?: string;
+  downloadFileName?: string;
+  downloadLabel?: string;
   adjustableParameters: { name: string; description: string }[];
   runSteps: string[];
   note: string;
 };
 
+export type ProjectOverview = {
+  summary: string;
+  workflow: string;
+};
+
+export type PlasterMoldProduction = {
+  title: string;
+  summary: string;
+  process: string;
+  referenceHref: string;
+  referenceLabel: string;
+  imageHref: string;
+  imageLabel: string;
+};
+
 export type FdmCaseStudy = {
   projectTitle: string;
-  description: string;
+  overview: ProjectOverview;
   printerSpecs: Specification[];
   optimizations: OptimizationBlock[];
+  plasterMoldProduction: PlasterMoldProduction;
   script: ScriptAccordion;
   evidence: EvidenceImage[];
   workflow: string;
@@ -41,15 +64,17 @@ export type FdmCaseStudy = {
 
 export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
   projectTitle: "Multi-Part Ceramic Mold Enclosure",
-  description:
-    "Fabrication of a three-component PLA mold enclosure for plaster mold production. The print workflow involved thin-wall construction, toolpath collision resolution, support optimization, and a heat-assisted demolding strategy.",
+  overview: {
+    summary:
+      "A three-part PLA mold enclosure designed and fabricated for plaster mold production.",
+    workflow:
+      "Blender Python scripting · STL preparation · PrusaSlicer optimization · FDM printing · Heat-assisted demolding",
+  },
   printerSpecs: [
     { label: "Printer", value: "Prusa CORE One" },
-    { label: "Printing process", value: "FDM (Fused Deposition Modeling)" },
     { label: "Slicer", value: "PrusaSlicer" },
     { label: "Material", value: "PLA" },
     { label: "Nozzle diameter", value: "0.4 mm" },
-    { label: "Components", value: "Top / Left box / Right box" },
   ],
   optimizations: [
     {
@@ -151,10 +176,23 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
       ],
     },
   ],
+  plasterMoldProduction: {
+    title: "Plaster Mold Production",
+    summary:
+      "The three printed PLA components form a sacrificial enclosure for plaster mold production. Plaster No. 1 is poured into the enclosure and left to set. Once hardened, the PLA is softened with a heat gun and carefully removed, revealing the plaster mold.",
+    process: "PLA enclosure → Plaster No. 1 → Curing → Heat-assisted removal",
+    referenceHref: "https://digitalfire.com/typecode/3mm",
+    referenceLabel: "digitalfire.com/typecode/3mm",
+    imageHref: "/images/fdm/plaster-molds.png",
+    imageLabel: "Plaster molds from sacrificial PLA enclosures",
+  },
   script: {
-    heading: "VIEW PYTHON SCRIPT",
+    heading: "PYTHON SCRIPT",
     subtitle: "Blender Python · Procedural mold-box generation",
     source: blenderMoldBoxScript,
+    downloadHref: "/scripts/blender_mold_box.py",
+    downloadFileName: "blender_mold_box.py",
+    downloadLabel: "DOWNLOAD PYTHON SCRIPT",
     adjustableParameters: [
       { name: "wall_thickness", description: "side-wall thickness." },
       { name: "outer_x", description: "outer width." },
@@ -175,20 +213,10 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
       label: "PRUSASLICER / BUILD PLATE",
       description:
         "Three mold components arranged on the Prusa CORE One build plate.",
-    },
-    {
-      label: "PRUSASLICER / SUPPORT STRATEGY",
-      description:
-        "Organic tree supports positioned beneath protruding registration features.",
-    },
-    {
-      label: "FDM PRINT / PLA COMPONENTS",
-      description: "Photograph of the three printed mold components.",
-    },
-    {
-      label: "POST-PROCESSING / DEMOLDING",
-      description:
-        "Heat-assisted removal of the PLA enclosure after plaster curing.",
+      imageHref: "/images/fdm/prusaslicer-build-plate.jpg",
+      downloadHref: "/models/crab/crab_mold_3_parts.bgcode",
+      downloadFileName: "crab_mold_3_parts.bgcode",
+      downloadLabel: "DOWNLOAD BGCODE",
     },
   ],
   workflow:

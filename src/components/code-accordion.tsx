@@ -24,12 +24,12 @@ export function CodeAccordion({ script }: CodeAccordionProps) {
   };
 
   return (
-    <div className="border border-line">
+    <div>
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left transition-colors hover:bg-placeholder/60 sm:px-4"
+        className="flex w-full items-center justify-between gap-3 px-0 py-3 text-left transition-colors hover:bg-placeholder/60"
       >
         <span>
           <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-ink">
@@ -50,7 +50,7 @@ export function CodeAccordion({ script }: CodeAccordionProps) {
             <button
               type="button"
               onClick={copySource}
-              className="absolute right-2 top-2 z-10 border border-line bg-white px-2 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-placeholder sm:right-3 sm:top-3"
+              className="absolute right-2 top-2 z-10 bg-white px-2 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-placeholder sm:right-3 sm:top-3"
             >
               {copied ? "Copied" : "Copy Code"}
             </button>
