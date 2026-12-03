@@ -14,7 +14,7 @@ export function StageColumn({ stage }: StageColumnProps) {
   if (stage.fdmCaseStudy) {
     return (
       <article className="flex min-w-0 flex-col self-start bg-background px-4 py-5 sm:px-5 sm:py-6">
-        <h3 className="text-[0.85rem] font-medium tracking-[-0.01em] text-ink sm:text-[0.92rem]">
+        <h3 className="font-mono text-[0.85rem] font-bold uppercase tracking-[0.12em] text-ink sm:text-[0.95rem]">
           {stage.title}
         </h3>
         <FdmPrintSection caseStudy={stage.fdmCaseStudy} />
@@ -27,7 +27,7 @@ export function StageColumn({ stage }: StageColumnProps) {
 
   return (
     <article className="flex min-w-0 flex-col self-start bg-background px-4 py-5 sm:px-5 sm:py-6">
-      <h3 className="text-[0.85rem] font-medium tracking-[-0.01em] text-ink sm:text-[0.92rem]">
+      <h3 className="font-mono text-[0.85rem] font-bold uppercase tracking-[0.12em] text-ink sm:text-[0.95rem]">
         {stage.title}
       </h3>
 

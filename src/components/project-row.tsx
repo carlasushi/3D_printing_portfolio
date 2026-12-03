@@ -20,7 +20,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="group flex w-full items-start justify-between gap-4 border-t border-ink/15 py-5 text-left transition-colors hover:bg-placeholder/50 sm:gap-6 sm:py-6"
+        className="group flex w-full items-start justify-between gap-4 border-t border-ink py-5 text-left transition-colors hover:bg-placeholder/50 sm:gap-6 sm:py-6"
       >
         <span className="min-w-0 space-y-2">
           <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -61,8 +61,8 @@ export function ProjectRow({ project }: ProjectRowProps) {
             <div
               className={
                 project.layout === "cad"
-                  ? "grid min-w-[640px] grid-cols-2 items-start gap-0 border-t border-ink/15 lg:min-w-0"
-                  : "grid min-w-[820px] grid-cols-[1fr_1.45fr_1fr] items-start gap-0 border-t border-ink/15 lg:min-w-0"
+                  ? "grid min-w-[640px] grid-cols-2 items-start gap-0 border-t border-ink lg:min-w-0"
+                  : "grid min-w-[820px] grid-cols-[1fr_1.45fr_1fr] items-start gap-0 border-t border-ink lg:min-w-0"
               }
             >
               {project.stages.map((stage) => (

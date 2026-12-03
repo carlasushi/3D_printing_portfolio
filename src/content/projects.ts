@@ -26,6 +26,8 @@ export type Specification = {
 export type ModelInitialView = {
   polarDeg: number;
   azimuthDeg: number;
+  /** Multiplier on fit distance (>1 pulls camera back). */
+  distanceScale?: number;
 };
 
 export type ModelAsset = {
@@ -256,7 +258,8 @@ export const projects: Project[] = [
     series: "STL | PLA | plaster mold | slip cast",
     coverGlb: "/models/crab/crab.glb",
     // Three-quarter top-down — into the bowl, handle toward the back.
-    coverView: { polarDeg: 34, azimuthDeg: 28 },
+    // Desktop catalog: tighter crop, crab fills more of the card.
+    coverView: { polarDeg: 36, azimuthDeg: 28, distanceScale: 1.12 },
     signals: ["Kyoto", "Thin-wall 0.8 mm", "Heat-assisted demold"],
     stages: {
       "01": {
@@ -266,7 +269,7 @@ export const projects: Project[] = [
           stlFileName: "crab.stl",
           downloadLabel: "DOWNLOAD CRAB STL",
           label: "Cancer Crab sculpture",
-          initialView: { polarDeg: 34, azimuthDeg: 28 },
+          initialView: { polarDeg: 36, azimuthDeg: 28, distanceScale: 1.12 },
         },
         additionalModels: [
           {
@@ -346,7 +349,8 @@ export const projects: Project[] = [
     teaser: "",
     series: "FREECAD",
     coverGlb: "/models/thermos/pour-lid-spikes.glb",
-    coverView: { polarDeg: 58, azimuthDeg: 40 },
+    // Side elevation — exploded stack reads clearly on desktop.
+    coverView: { polarDeg: 74, azimuthDeg: 28 },
     layout: "cad",
     stages: {
       "01": {
@@ -368,7 +372,7 @@ export const projects: Project[] = [
           stlFileName: "thermos.stl",
           downloadLabel: "DOWNLOAD THERMOS STL",
           label: "Thermos pour lid spikes",
-          initialView: { polarDeg: 58, azimuthDeg: 40 },
+          initialView: { polarDeg: 74, azimuthDeg: 28 },
         },
         specifications: [
           {

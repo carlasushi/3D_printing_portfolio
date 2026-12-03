@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navLinks, site } from "@/content/site";
+import { SiteLogo } from "@/components/site-logo";
+import { navLinks } from "@/content/site";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -10,12 +11,7 @@ export function SiteHeader() {
   return (
     <header className="border-b border-ink">
       <div className="flex items-center justify-between gap-6 px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
-        <Link
-          href="/"
-          className="shrink-0 text-[0.95rem] font-medium tracking-[-0.01em] text-ink transition-opacity duration-200 hover:opacity-55"
-        >
-          {site.name}
-        </Link>
+        <SiteLogo />
 
         <nav
           aria-label="Primary"
@@ -31,7 +27,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-[0.82rem] tracking-[-0.01em] transition-opacity duration-200 hover:opacity-55 ${
+                className={`text-[0.95rem] font-bold uppercase tracking-[0.12em] transition-opacity duration-200 hover:opacity-55 sm:text-[1.05rem] ${
                   active ? "text-ink" : "text-ink/55"
                 }`}
               >
@@ -41,14 +37,13 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <p className="hidden shrink-0 text-[0.72rem] tracking-[-0.01em] text-ink/45 sm:block">
-          {site.tagline}
-        </p>
+        {/* Spacer so centered nav stays balanced with the logo. */}
+        <span className="hidden w-[4.75rem] sm:block sm:w-[5.75rem] lg:w-[6.5rem]" aria-hidden="true" />
       </div>
 
       <nav
         aria-label="Primary mobile"
-        className="flex items-center gap-5 overflow-x-auto border-t border-ink/15 px-4 py-3 md:hidden"
+        className="flex items-center gap-5 overflow-x-auto border-t border-ink px-4 py-3 md:hidden"
       >
         {navLinks.map((link) => {
           const active =
@@ -60,7 +55,7 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className={`shrink-0 text-[0.78rem] tracking-[-0.01em] ${
+              className={`shrink-0 text-[0.95rem] font-bold uppercase tracking-[0.12em] sm:text-[1.05rem] ${
                 active ? "text-ink" : "text-ink/50"
               }`}
             >

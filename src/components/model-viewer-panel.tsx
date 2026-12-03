@@ -13,6 +13,7 @@ type ModelViewerPanelProps = {
   initialView?: {
     polarDeg: number;
     azimuthDeg: number;
+    distanceScale?: number;
   };
 };
 
@@ -36,7 +37,7 @@ export function ModelViewerPanel({
         src={glbSrc}
         label={label}
         initialView={initialView}
-        className="aspect-[3/4] min-h-[18rem] w-full lg:min-h-[28rem]"
+        className="aspect-[3/4] min-h-[20rem] w-full md:min-h-[32rem] lg:min-h-[min(70vh,44rem)]"
       />
       <div className="px-3 py-2 sm:px-4 sm:py-2">
         <a

@@ -11,6 +11,8 @@ export type ModelInitialView = {
   polarDeg: number;
   /** Azimuth around Y in degrees. */
   azimuthDeg: number;
+  /** Multiplier on fit distance (>1 pulls camera back). */
+  distanceScale?: number;
 };
 
 type ModelViewerProps = {
@@ -119,19 +121,34 @@ export function ModelViewer({
 
     const initialCamera = camera.position.clone();
     const initialTarget = controls.target.clone();
+    let modelCentered = false;
+    let userOrbited = false;
+    let lastFitWidth = width;
+    let lastFitHeight = height;
+    controls.addEventListener("start", () => {
+      userOrbited = true;
+    });
 
     const fitCameraToObject = (object: THREE.Object3D) => {
-      const box = new THREE.Box3().setFromObject(object);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-
-      object.position.sub(center);
+      if (!modelCentered) {
+        const box = new THREE.Box3().setFromObject(object);
+        const center = box.getCenter(new THREE.Vector3());
+        object.position.sub(center);
+        modelCentered = true;
+      }
 
       const fittedBox = new THREE.Box3().setFromObject(object);
       const fittedSize = fittedBox.getSize(new THREE.Vector3());
       const maxDim = Math.max(fittedSize.x, fittedSize.y, fittedSize.z) || 1;
-      const fov = THREE.MathUtils.degToRad(camera.fov);
-      const distance = (maxDim / (2 * Math.tan(fov / 2))) * 1.55;
+      const sphere = new THREE.Sphere();
+      fittedBox.getBoundingSphere(sphere);
+
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+      const fitFov = Math.min(vFov, hFov);
+      const distanceScale = initialView?.distanceScale ?? 1;
+      const distance =
+        (sphere.radius / Math.sin(fitFov / 2)) * 1.25 * distanceScale;
 
       camera.near = Math.max(distance / 100, 0.01);
       camera.far = Math.max(distance * 100, 50);
@@ -146,12 +163,11 @@ export function ModelViewer({
       );
       controls.target.set(0, 0, 0);
       controls.minDistance = maxDim * 0.35;
-      controls.maxDistance = maxDim * 8;
+      controls.maxDistance = Math.max(maxDim * 12 * distanceScale, distance * 3);
       controls.update();
 
       initialCamera.copy(camera.position);
       initialTarget.copy(controls.target);
-      void size;
     };
 
     apiRef.current = {
@@ -203,6 +219,15 @@ export function ModelViewer({
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(nextWidth, nextHeight, false);
+      // Re-fit landing frame when the card aspect changes (desktop layout).
+      const sizeChanged =
+        Math.abs(nextWidth - lastFitWidth) > 2 ||
+        Math.abs(nextHeight - lastFitHeight) > 2;
+      if (modelRoot && !userOrbited && sizeChanged) {
+        lastFitWidth = nextWidth;
+        lastFitHeight = nextHeight;
+        fitCameraToObject(modelRoot);
+      }
     };
 
     const resizeObserver = new ResizeObserver(resize);
@@ -232,7 +257,7 @@ export function ModelViewer({
         host.removeChild(renderer.domElement);
       }
     };
-  }, [src, initialView?.polarDeg, initialView?.azimuthDeg]);
+  }, [src, initialView?.polarDeg, initialView?.azimuthDeg, initialView?.distanceScale]);
 
   return (
     <div className={`relative isolate overflow-hidden bg-white ${className}`}>

@@ -7,7 +7,7 @@
   --placeholder: #f3f3f3;
   --ink: #111111;
   --muted: #555555;
-  --line: color-mix(in srgb, #111111 16%, transparent);
+  --line: var(--ink);
   --link-hover: #111111;
 }
 
@@ -19,16 +19,29 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --font-mono: var(--font-ibm-plex-mono);
-  --font-sans: var(--font-ibm-plex-sans);
-  --font-serif: var(--font-ibm-plex-sans);
+  --font-sans: var(--font-ibm-plex-mono);
+  --font-serif: var(--font-ibm-plex-mono);
 }
 
 body {
   background: #f7f7f7;
   color: var(--ink);
-  font-family: var(--font-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font-ibm-plex-mono), ui-monospace, monospace;
   font-weight: 400;
   overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
 }
 
 ::selection {

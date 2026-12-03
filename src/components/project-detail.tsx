@@ -9,19 +9,16 @@ type ProjectDetailProps = {
 export function ProjectDetail({ project }: ProjectDetailProps) {
   return (
     <article>
-      <div className="mb-8 space-y-3 border-b border-ink/15 pb-8">
+      <div className="mb-8 space-y-3">
         <Link
           href="/"
-          className="inline-block text-[0.72rem] tracking-[-0.01em] text-ink/45 transition-opacity duration-200 hover:opacity-60"
+          className="inline-block font-mono text-[0.95rem] uppercase tracking-[0.12em] text-ink/45 transition-opacity duration-200 hover:opacity-60 sm:text-[1rem]"
         >
           ← Projects
         </Link>
 
         <div className="space-y-2">
-          <p className="text-[0.72rem] tracking-[-0.01em] text-ink/40">
-            {project.index}
-          </p>
-          <h1 className="text-[1.65rem] font-medium leading-tight tracking-[-0.03em] text-ink sm:text-[2rem]">
+          <h1 className="font-mono text-[1.65rem] font-bold uppercase leading-tight tracking-[0.12em] text-ink sm:text-[2rem]">
             {project.title}
           </h1>
         </div>
@@ -31,7 +28,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
         <div
           className={
             project.layout === "cad"
-              ? "grid min-w-[640px] grid-cols-2 items-start gap-0 lg:min-w-0"
+              ? "grid min-w-[640px] grid-cols-1 items-start gap-0 md:grid-cols-[1.35fr_1fr] lg:min-w-0"
               : "grid min-w-[820px] grid-cols-[1fr_1.45fr_1fr] items-start gap-0 lg:min-w-0"
           }
         >
