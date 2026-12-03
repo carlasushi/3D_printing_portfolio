@@ -58,7 +58,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
       {open ? (
         <div id={panelId} className="pb-2">
           <div className="overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:thin]">
-            <div className="grid min-w-[720px] grid-cols-3 items-start gap-0 border-t border-line lg:min-w-0">
+            <div className="grid min-w-[820px] grid-cols-[1fr_1.45fr_1fr] items-start gap-0 border-t border-line lg:min-w-0">
               {project.stages.map((stage) => (
                 <StageColumn
                   key={`${project.id}-${stage.number}`}

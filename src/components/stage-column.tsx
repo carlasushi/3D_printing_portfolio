@@ -35,9 +35,21 @@ export function StageColumn({ stage }: StageColumnProps) {
             glbSrc={stage.model.glb}
             stlHref={stage.model.stl}
             stlFileName={stage.model.stlFileName}
+            downloadLabel={stage.model.downloadLabel}
             label={stage.model.label}
           />
         ) : null}
+
+        {stage.additionalModels?.map((extra) => (
+          <ModelViewerPanel
+            key={extra.glb}
+            glbSrc={extra.glb}
+            stlHref={extra.stl}
+            stlFileName={extra.stlFileName}
+            downloadLabel={extra.downloadLabel}
+            label={extra.label}
+          />
+        ))}
 
         {frames.map((frame) => (
           <MediaPlaceholder

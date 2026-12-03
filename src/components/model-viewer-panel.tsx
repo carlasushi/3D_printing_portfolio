@@ -6,6 +6,7 @@ type ModelViewerPanelProps = {
   glbSrc: string;
   stlHref: string;
   stlFileName?: string;
+  downloadLabel?: string;
   label?: string;
 };
 
@@ -13,6 +14,7 @@ export function ModelViewerPanel({
   glbSrc,
   stlHref,
   stlFileName = "model.stl",
+  downloadLabel = "DOWNLOAD STL",
   label,
 }: ModelViewerPanelProps) {
   return (
@@ -28,7 +30,7 @@ export function ModelViewerPanel({
           download={stlFileName}
           className="link-ref inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[4px] sm:text-[11px]"
         >
-          DOWNLOAD STL
+          {downloadLabel}
         </a>
       </div>
     </div>

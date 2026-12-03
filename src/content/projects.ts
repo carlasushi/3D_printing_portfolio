@@ -30,6 +30,8 @@ export type ModelAsset = {
   stl: string;
   /** Optional download filename hint for the browser. */
   stlFileName?: string;
+  /** Link text for the STL download. */
+  downloadLabel?: string;
   label?: string;
 };
 
@@ -39,6 +41,8 @@ export type ProcessStep = {
   frames: MediaFrame[];
   /** When set, replaces the primary 3D preview placeholder with an interactive viewer. */
   model?: ModelAsset;
+  /** Extra model viewers + STL downloads shown under the primary DOWNLOAD STL. */
+  additionalModels?: ModelAsset[];
   /** Rich FDM case study content for Section 02. */
   fdmCaseStudy?: FdmCaseStudy;
   specifications?: Specification[];
@@ -80,7 +84,6 @@ export const stage01Specifications: Specification[] = [
     ],
   },
   { label: "File format", value: "glTF | STL | gcode" },
-  { label: "Dimensions" },
 ];
 
 /** Patch specification values by label without rewriting the whole list. */
@@ -136,6 +139,7 @@ export function createProjectStages(
       ...override,
       frames: override.frames ?? stage.frames,
       model: override.model ?? stage.model,
+      additionalModels: override.additionalModels ?? stage.additionalModels,
       fdmCaseStudy: override.fdmCaseStudy ?? stage.fdmCaseStudy,
       specifications: override.specifications ?? stage.specifications,
     };
@@ -191,11 +195,19 @@ export const projects: Project[] = [
           glb: "/models/crab/crab.glb",
           stl: "/models/crab/crab.stl",
           stlFileName: "crab.stl",
+          downloadLabel: "DOWNLOAD CRAB STL",
           label: "Cancer Crab sculpture",
         },
-        specifications: withSpecificationValues(stage01Specifications, {
-          Dimensions: "X 62 mm | Y 67 mm | Z 17 mm",
-        }),
+        additionalModels: [
+          {
+            glb: "/models/crab/cancer-5.glb",
+            stl: "/models/crab/cancer-5.stl",
+            stlFileName: "cancer-5.stl",
+            downloadLabel: "DOWNLOAD 3 PART MOLD STL",
+            label: "Cancer 5",
+          },
+        ],
+        specifications: stage01Specifications,
       },
       "02": {
         frames: [],
@@ -208,7 +220,8 @@ export const projects: Project[] = [
             label: "CRAB SCULPTURE STUDY",
             emphasis: "sole",
             imageHref: "/images/crab/crab-sculpture-study.jpg",
-            caption: "Cone 10 glazed porcelain · Made in Kyoto.",
+            caption:
+              "RESULT: GLAZED FINISHED PIECE\n△10: 1285°C | 2345°F\nKYOTO, JAPAN",
           },
         ],
       },
@@ -223,9 +236,7 @@ export const projects: Project[] = [
     stages: {
       "01": {
         frames: [{ label: "Doll sculpt preview", emphasis: "primary" }],
-        specifications: withSpecificationValues(stage01Specifications, {
-          Dimensions: "—",
-        }),
+        specifications: stage01Specifications,
       },
       "02": {
         frames: [
@@ -253,9 +264,7 @@ export const projects: Project[] = [
     stages: {
       "01": {
         frames: [{ label: "Thermos sculpt preview", emphasis: "primary" }],
-        specifications: withSpecificationValues(stage01Specifications, {
-          Dimensions: "—",
-        }),
+        specifications: stage01Specifications,
       },
       "02": {
         frames: [

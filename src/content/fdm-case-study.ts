@@ -6,11 +6,14 @@ export type OptimizationDetail =
   | { type: "bullets"; items: string[] }
   | { type: "specs"; items: string[] }
   | { type: "result"; text: string }
+  | { type: "reference"; href: string; label: string }
   | { type: "script" };
 
 export type OptimizationBlock = {
   number: string;
   title: string;
+  /** One-line signal shown on the closed accordion row. */
+  summary: string;
   details: OptimizationDetail[];
 };
 
@@ -66,32 +69,37 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
   projectTitle: "Multi-Part Ceramic Mold Enclosure",
   overview: {
     summary:
-      "A three-part PLA mold enclosure designed and fabricated for plaster mold production.",
+      "Three-component PLA mold enclosure for plaster mold production.",
     workflow:
-      "Blender Python scripting · STL preparation · PrusaSlicer optimization · FDM printing · Heat-assisted demolding",
+      "Blender Python · STL preparation · PrusaSlicer · FDM print · Heat-assisted demold",
   },
   printerSpecs: [
     { label: "Printer", value: "Prusa CORE One" },
+    { label: "Printing process", value: "FDM" },
     { label: "Slicer", value: "PrusaSlicer" },
     { label: "Material", value: "PLA" },
     { label: "Nozzle diameter", value: "0.4 mm" },
+    { label: "Components", value: "3-part mold box" },
   ],
   optimizations: [
     {
       number: "01",
       title: "G-code collision resolution",
+      summary: "Toolpath collisions from overlapping supports and brims",
       details: [
         {
           type: "paragraph",
-          text: "Identified actual G-code toolpath collision warnings caused by overlapping organic support bases and brims during automatic arrangement.",
+          text: "G-code toolpath collision warnings from overlapping organic support bases and brims during automatic arrangement.",
         },
         {
           type: "bullets",
           items: [
-            "Adjusted minimum part spacing to 10–15 mm.",
-            "Used rotational nesting to optimize component orientation.",
-            "Reorganized all three mold components to fit on a single build plate.",
-            "Verified that the resulting toolpaths no longer intersected.",
+            "Minimum part spacing set to 10–15 mm",
+            "Rotational nesting for component orientation",
+            "All three mold components on one build plate",
+            "Verified toolpaths no longer intersect",
+            "Brim disabled after confirming sufficient first-layer contact",
+            "Reduced filament use and edge cleanup",
           ],
         },
         {
@@ -103,28 +111,20 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
     {
       number: "02",
       title: "Thin-wall construction",
+      summary: "0.8 mm walls · Blender Python mold box",
       details: [
         {
-          type: "paragraph",
-          text: "Generated hollow mold-box geometry using a Python script in Blender.",
-        },
-        {
-          type: "paragraph",
-          text: "The enclosure was designed with thin walls to balance structural rigidity during plaster pouring with ease of removal after curing.",
-        },
-        {
-          type: "specs",
+          type: "bullets",
           items: [
-            "Outer dimensions of the example box: 60 × 60 × 10 mm.",
-            "Side-wall thickness: 0.8 mm.",
-            "Top-wall thickness: approximately 0.75 mm.",
-            "Open bottom.",
-            "Printer nozzle diameter: 0.4 mm.",
+            "Hollow PLA mold box with 0.8 mm walls",
+            "Blender Python script generates the geometry",
+            "0.4 mm nozzle · thin wall kept printable and removable",
           ],
         },
         {
-          type: "paragraph",
-          text: "The PLA enclosure was designed to be removed using controlled heat-gun application after the plaster had cured.",
+          type: "reference",
+          href: "https://digitalfire.com/glossary/0.8mm+thickness",
+          label: "digitalfire.com — 0.8 mm thickness",
         },
         { type: "script" },
       ],
@@ -132,17 +132,14 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
     {
       number: "03",
       title: "Support strategy and surface preservation",
+      summary: "Selective tree supports · mold-contact faces clear",
       details: [
-        {
-          type: "paragraph",
-          text: "Optimized support placement to protect important mold geometry.",
-        },
         {
           type: "bullets",
           items: [
-            "Kept mold-contact surfaces free of support structures to preserve surface quality.",
-            "Applied organic tree supports selectively beneath protruding registration features.",
-            "Used supports only where needed to prevent overhang deformation and preserve alignment geometry.",
+            "Mold-contact surfaces kept free of supports",
+            "Organic tree supports only under protruding registration features",
+            "Supports limited to overhangs that risk deformation",
           ],
         },
       ],
@@ -150,36 +147,18 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
     {
       number: "04",
       title: "Support interface tuning",
+      summary: "Top contact Z distance 0.17 mm → 0.20 mm",
       details: [
         {
           type: "paragraph",
-          text: "Adjusted PrusaSlicer's top contact Z distance from 0.17 mm to 0.20 mm.",
-        },
-        {
-          type: "paragraph",
-          text: "This increased separation at the support interface, making supports easier to detach while reducing the risk of damaging registration features.",
-        },
-      ],
-    },
-    {
-      number: "05",
-      title: "Build-plate adhesion optimization",
-      details: [
-        {
-          type: "paragraph",
-          text: "Disabled the brim after confirming sufficient first-layer contact with the build plate.",
-        },
-        {
-          type: "paragraph",
-          text: "This reduced unnecessary filament use and minimized post-print edge cleanup.",
+          text: "PrusaSlicer top contact Z distance adjusted from 0.17 mm to 0.20 mm for easier support release at registration features.",
         },
       ],
     },
   ],
   plasterMoldProduction: {
     title: "Plaster Mold Production",
-    summary:
-      "The three printed PLA components form a sacrificial enclosure for plaster mold production. Plaster No. 1 is poured into the enclosure and left to set. Once hardened, the PLA is softened with a heat gun and carefully removed, revealing the plaster mold.",
+    summary: "Sacrificial PLA enclosure for Plaster No. 1; removed with controlled heat after curing.",
     process: "PLA enclosure → Plaster No. 1 → Curing → Heat-assisted removal",
     referenceHref: "https://digitalfire.com/typecode/3mm",
     referenceLabel: "digitalfire.com/typecode/3mm",
@@ -192,7 +171,7 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
     source: blenderMoldBoxScript,
     downloadHref: "/scripts/blender_mold_box.py",
     downloadFileName: "blender_mold_box.py",
-    downloadLabel: "DOWNLOAD PYTHON SCRIPT",
+    downloadLabel: "DOWNLOAD .PY",
     adjustableParameters: [
       { name: "wall_thickness", description: "side-wall thickness." },
       { name: "outer_x", description: "outer width." },
@@ -206,7 +185,7 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
       "Paste the copied script.",
       "Click Run Script.",
     ],
-    note: "The script generates a hollow, open-bottom box using a Boolean Difference operation. Change the parameters to generate different box dimensions.\n\nImportant: Blender's scene units must be interpreted as millimeters when exporting the model for physical fabrication.",
+    note: "Generates a hollow, open-bottom box via Boolean Difference. Scene units must be read as millimeters on export.",
   },
   evidence: [
     {
@@ -220,7 +199,7 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
     },
   ],
   workflow:
-    "Blender Python scripting → STL preparation → PrusaSlicer arrangement and optimization → FDM printing → Heat-assisted demolding.",
+    "Blender Python → STL preparation → PrusaSlicer → FDM print → Heat-assisted demold",
   skills: [
     "Blender Python scripting",
     "Procedural geometry generation",
@@ -229,7 +208,6 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
     "Multi-part build-plate arrangement",
     "Support optimization",
     "Thin-wall fabrication",
-    "Build-plate adhesion optimization",
     "Post-processing and demolding",
   ],
 };

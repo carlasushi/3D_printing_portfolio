@@ -26,23 +26,25 @@ export function MediaPlaceholder({
         : `relative w-full overflow-hidden bg-white ${frameSize[emphasis]}`;
 
     return (
-      <div className="flex flex-col">
+      <figure className="flex flex-col">
         <div className={viewportClass}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageHref}
             alt={label}
-            className="absolute inset-0 h-full w-full object-contain object-center p-2 sm:p-3 lg:p-4"
+            className={
+              caption
+                ? "absolute inset-0 h-full w-full object-contain object-center p-2 pb-[5.75rem] sm:p-3 sm:pb-[6.25rem] lg:p-4 lg:pb-[6.75rem]"
+                : "absolute inset-0 h-full w-full object-contain object-center p-2 sm:p-3 lg:p-4"
+            }
           />
-        </div>
-        {caption ? (
-          <div className="px-3 py-2 sm:px-4 sm:py-2">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink sm:text-[11px]">
+          {caption ? (
+            <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] bg-white/92 px-4 pb-4 pt-5 whitespace-pre-line text-[9px] font-semibold uppercase leading-relaxed tracking-[0.14em] text-ink sm:px-5 sm:pb-5 sm:pt-6 sm:text-[10px]">
               {caption}
-            </p>
-          </div>
-        ) : null}
-      </div>
+            </figcaption>
+          ) : null}
+        </div>
+      </figure>
     );
   }
 
