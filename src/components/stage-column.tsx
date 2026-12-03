@@ -3,6 +3,7 @@ import { FdmPrintSection } from "@/components/fdm-print-section";
 import { MediaPlaceholder } from "@/components/media-placeholder";
 import { ModelViewerPanel } from "@/components/model-viewer-panel";
 import { SpecificationList } from "@/components/specification-list";
+import { StageNarrativeBlock } from "@/components/stage-narrative";
 import { TechnicalDrawings } from "@/components/technical-drawings";
 
 type StageColumnProps = {
@@ -13,7 +14,7 @@ export function StageColumn({ stage }: StageColumnProps) {
   if (stage.fdmCaseStudy) {
     return (
       <article className="flex min-w-0 flex-col self-start bg-background px-4 py-5 sm:px-5 sm:py-6">
-        <h3 className="text-[0.95rem] font-bold uppercase tracking-[0.14em] text-ink sm:text-[1.05rem]">
+        <h3 className="text-[0.85rem] font-medium tracking-[-0.01em] text-ink sm:text-[0.92rem]">
           {stage.title}
         </h3>
         <FdmPrintSection caseStudy={stage.fdmCaseStudy} />
@@ -26,7 +27,7 @@ export function StageColumn({ stage }: StageColumnProps) {
 
   return (
     <article className="flex min-w-0 flex-col self-start bg-background px-4 py-5 sm:px-5 sm:py-6">
-      <h3 className="text-[0.95rem] font-bold uppercase tracking-[0.14em] text-ink sm:text-[1.05rem]">
+      <h3 className="text-[0.85rem] font-medium tracking-[-0.01em] text-ink sm:text-[0.92rem]">
         {stage.title}
       </h3>
 
@@ -40,6 +41,7 @@ export function StageColumn({ stage }: StageColumnProps) {
             downloadFileName={stage.model.downloadFileName}
             downloadLabel={stage.model.downloadLabel}
             label={stage.model.label}
+            initialView={stage.model.initialView}
           />
         ) : null}
 
@@ -53,6 +55,7 @@ export function StageColumn({ stage }: StageColumnProps) {
             downloadFileName={extra.downloadFileName}
             downloadLabel={extra.downloadLabel}
             label={extra.label}
+            initialView={extra.initialView}
           />
         ))}
 
@@ -61,6 +64,12 @@ export function StageColumn({ stage }: StageColumnProps) {
             intro={stage.drawingsIntro}
             drawings={stage.technicalDrawings}
           />
+        ) : null}
+
+        {stage.narrative ? (
+          <div className="mt-6">
+            <StageNarrativeBlock narrative={stage.narrative} />
+          </div>
         ) : null}
 
         {frames.map((frame) => (

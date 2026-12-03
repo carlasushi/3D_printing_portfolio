@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Special_Elite } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { SiteShell } from "@/components/site-shell";
+import { site } from "@/content/site";
 import "./globals.css";
+
+const ibmPlexSans = IBM_Plex_Sans({
+  variable: "--font-ibm-plex-sans",
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+});
 
 const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
@@ -8,25 +16,23 @@ const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
 });
 
-const specialElite = Special_Elite({
-  variable: "--font-special-elite",
-  weight: "400",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Carla Paloma — Digital Fabrication / 3D Printing / Ceramics",
-  description:
-    "Digital fabrication portfolio documenting STL, FDM, mold, and final object stages.",
+  title: {
+    default: `${site.name} — ${site.tagline}`,
+    template: `%s — ${site.name}`,
+  },
+  description: site.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${ibmPlexMono.variable} ${specialElite.variable} h-full antialiased`}
+      className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-background font-mono text-ink">{children}</body>
+      <body className="min-h-full bg-[#f7f7f7] font-sans text-ink">
+        <SiteShell>{children}</SiteShell>
+      </body>
     </html>
   );
 }

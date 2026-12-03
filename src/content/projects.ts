@@ -23,6 +23,11 @@ export type Specification = {
   entries?: SpecificationEntry[];
 };
 
+export type ModelInitialView = {
+  polarDeg: number;
+  azimuthDeg: number;
+};
+
 export type ModelAsset = {
   /** Public path to a GLB for the interactive viewer. */
   glb: string;
@@ -36,6 +41,8 @@ export type ModelAsset = {
   /** Link text for the file download. */
   downloadLabel?: string;
   label?: string;
+  /** Landing / reset camera for this model. */
+  initialView?: ModelInitialView;
 };
 
 /** Downloadable part drawing shown under the INPUT model / STL row. */
@@ -48,6 +55,13 @@ export type TechnicalDrawing = {
   downloadHref?: string;
   downloadFileName?: string;
   downloadLabel?: string;
+};
+
+/** Text brief for CAD / scope columns (no fabricated output). */
+export type StageNarrative = {
+  summary: string;
+  bullets?: string[];
+  note?: string;
 };
 
 export type ProcessStep = {
@@ -64,13 +78,17 @@ export type ProcessStep = {
   technicalDrawings?: TechnicalDrawing[];
   /** Rich FDM case study content for Section 02. */
   fdmCaseStudy?: FdmCaseStudy;
+  /** CAD / collaboration brief when there is no media output. */
+  narrative?: StageNarrative;
   specifications?: Specification[];
 };
 
 /**
- * Repeatable project unit: collapsed browse row + expandable INPUT → PROCESS → OUTPUT matrix.
- * Add a project by appending another `createProject(...)` entry.
+ * Repeatable project unit: collapsed browse row + expandable stage matrix.
+ * `fabrication` = INPUT → PROCESS → OUTPUT. `cad` = MODEL → DRAWINGS (no output).
  */
+export type ProjectLayout = "fabrication" | "cad";
+
 export type Project = {
   id: string;
   index: string;
@@ -79,14 +97,24 @@ export type Project = {
   teaser: string;
   /** Compact signals under the teaser (material, process, place). */
   signals?: string[];
+  /** Grid card image (Perimeter-style catalog). */
+  coverHref?: string;
+  /** Prefer GLB cover rendering on the home grid when set. */
+  coverGlb?: string;
+  /** Landing camera for the home-grid GLB cover. */
+  coverView?: ModelInitialView;
+  /** Secondary line under the title on the home grid (publisher/vendor analog). */
+  series?: string;
   /** Open on first load. Prefer one featured project. */
   defaultExpanded?: boolean;
+  /** Stage matrix shape. Defaults to fabrication (3 columns). */
+  layout?: ProjectLayout;
   stages: ProcessStep[];
 };
 
 export const portfolio = {
-  category: "DIGITAL FABRICATION / 3D PRINTING / CERAMICS",
-  title: "CARLA PALOMA",
+  category: "Digital fabrication / 3D printing / ceramics",
+  title: "Carla Paloma",
 };
 
 export const stage01Specifications: Specification[] = [
@@ -162,6 +190,7 @@ export function createProjectStages(
       drawingsIntro: override.drawingsIntro ?? stage.drawingsIntro,
       technicalDrawings: override.technicalDrawings ?? stage.technicalDrawings,
       fdmCaseStudy: override.fdmCaseStudy ?? stage.fdmCaseStudy,
+      narrative: override.narrative ?? stage.narrative,
       specifications: override.specifications ?? stage.specifications,
     };
   });
@@ -173,28 +202,44 @@ type CreateProjectConfig = {
   title: string;
   teaser: string;
   signals?: string[];
+  coverHref?: string;
+  coverGlb?: string;
+  coverView?: ModelInitialView;
+  series?: string;
   defaultExpanded?: boolean;
+  layout?: ProjectLayout;
   stages?: Partial<Record<"01" | "02" | "03", Partial<ProcessStep>>>;
 };
 
-/** Factory: same INPUT → PROCESS → OUTPUT skeleton for every project. */
+/** Factory: fabrication uses 3 columns; cad keeps MODEL + DRAWINGS. */
 export function createProject({
   id,
   index,
   title,
   teaser,
   signals,
+  coverHref,
+  coverGlb,
+  coverView,
+  series,
   defaultExpanded = false,
+  layout = "fabrication",
   stages,
 }: CreateProjectConfig): Project {
+  const built = createProjectStages(stages);
   return {
     id,
     index,
     title,
     teaser,
     signals,
+    coverHref,
+    coverGlb,
+    coverView,
+    series,
     defaultExpanded,
-    stages: createProjectStages(stages),
+    layout,
+    stages: layout === "cad" ? built.filter((stage) => stage.number !== "03") : built,
   };
 }
 
@@ -206,8 +251,12 @@ export const projects: Project[] = [
   createProject({
     id: "cancer-crab",
     index: "PROJECT 01",
-    title: "CRAB",
-    teaser: "Cone 10 glazed porcelain from a three-part PLA mold enclosure.",
+    title: "Crab",
+    teaser: "",
+    series: "STL | PLA | plaster mold | slip cast",
+    coverGlb: "/models/crab/crab.glb",
+    // Three-quarter top-down — into the bowl, handle toward the back.
+    coverView: { polarDeg: 34, azimuthDeg: 28 },
     signals: ["Kyoto", "Thin-wall 0.8 mm", "Heat-assisted demold"],
     stages: {
       "01": {
@@ -217,6 +266,7 @@ export const projects: Project[] = [
           stlFileName: "crab.stl",
           downloadLabel: "DOWNLOAD CRAB STL",
           label: "Cancer Crab sculpture",
+          initialView: { polarDeg: 34, azimuthDeg: 28 },
         },
         additionalModels: [
           {
@@ -263,9 +313,10 @@ export const projects: Project[] = [
   createProject({
     id: "doll",
     index: "PROJECT 02",
-    title: "DOLL",
-    teaser: "Articulated porcelain body — mold geometry scaffolded, matrix pending.",
-    signals: ["Slip cast", "Multi-part mold", "Placeholder"],
+    title: "Doll",
+    teaser: "",
+    series: "STL | RESIN print",
+    signals: ["San Francisco", "Multi-part mold", "Placeholder"],
     stages: {
       "01": {
         frames: [{ label: "Doll sculpt preview", emphasis: "primary" }],
@@ -291,46 +342,34 @@ export const projects: Project[] = [
   createProject({
     id: "thermos",
     index: "PROJECT 03",
-    title: "THERMOS",
-    teaser: "Insulated vessel form — next in the mold-to-porcelain sequence.",
-    signals: ["Vessel", "Mold enclosure", "Placeholder"],
+    title: "insulated thermos",
+    teaser: "",
+    series: "FREECAD",
+    coverGlb: "/models/thermos/pour-lid-spikes.glb",
+    coverView: { polarDeg: 58, azimuthDeg: 40 },
+    layout: "cad",
     stages: {
       "01": {
+        title: "STL",
+        frames: [],
+        narrative: {
+          summary:
+            "CAD package for a four-part insulated vessel prepared for external manufacture — not a studio print or ceramic output.",
+          bullets: [
+            "Multi-part assembly with dedicated top cap, stopper, vacuum body, and lower storage cap",
+            "Unusual screw-on container at the base for secondary storage",
+            "Models and drawings structured for outsourced fabrication in Taiwan",
+            "Private collaboration — manufacturing partner details withheld",
+          ],
+        },
         model: {
           glb: "/models/thermos/pour-lid-spikes.glb",
           stl: "/models/thermos/thermos.stl",
           stlFileName: "thermos.stl",
           downloadLabel: "DOWNLOAD THERMOS STL",
           label: "Thermos pour lid spikes",
+          initialView: { polarDeg: 58, azimuthDeg: 40 },
         },
-        drawingsIntro:
-          "Four-part vessel · screw-on storage container at the base.",
-        technicalDrawings: [
-          {
-            number: "01",
-            title: "Top cap",
-            note: "Pour lid / outer cap",
-            downloadLabel: "DOWNLOAD DRAWING",
-          },
-          {
-            number: "02",
-            title: "Stopper cap",
-            note: "Inner seal / pour control",
-            downloadLabel: "DOWNLOAD DRAWING",
-          },
-          {
-            number: "03",
-            title: "Main body",
-            note: "Vacuum insulation wall",
-            downloadLabel: "DOWNLOAD DRAWING",
-          },
-          {
-            number: "04",
-            title: "Lower storage cap",
-            note: "Screw-on bottom container",
-            downloadLabel: "DOWNLOAD DRAWING",
-          },
-        ],
         specifications: [
           {
             label: "Software",
@@ -347,20 +386,51 @@ export const projects: Project[] = [
         ],
       },
       "02": {
-        frames: [
-          { label: "Mold / slicer evidence", emphasis: "primary" },
-          { label: "Print arrangement", emphasis: "secondary" },
-        ],
-      },
-      "03": {
-        frames: [
+        title: "DRAWINGS",
+        frames: [],
+        specifications: [],
+        drawingsIntro:
+          "Assembly order, top → bottom · screw-on storage vessel at the base.",
+        technicalDrawings: [
           {
-            label: "Finished porcelain",
-            emphasis: "sole",
-            caption: "Output study — content forthcoming.",
+            number: "01",
+            title: "Top cap",
+            note: "Pour lid / outer cap",
+            imageHref: "/drawings/thermos/top-cap-tech-drawing.png",
+            downloadHref: "/drawings/thermos/top-cap-tech-drawing.pdf",
+            downloadFileName: "top-cap-tech-drawing.pdf",
+            downloadLabel: "DOWNLOAD DRAWING",
+          },
+          {
+            number: "02",
+            title: "Stopper cap",
+            note: "Inner seal / pour control",
+            imageHref: "/drawings/thermos/stopper-cap-tech-drawing.png",
+            downloadHref: "/drawings/thermos/stopper-cap-tech-drawing.pdf",
+            downloadFileName: "stopper-cap-tech-drawing.pdf",
+            downloadLabel: "DOWNLOAD DRAWING",
+          },
+          {
+            number: "03",
+            title: "Main body",
+            note: "Vacuum insulation wall",
+            imageHref: "/drawings/thermos/main-body-tech-drawing.png",
+            downloadHref: "/drawings/thermos/main-body-tech-drawing.pdf",
+            downloadFileName: "main-body-tech-drawing.pdf",
+            downloadLabel: "DOWNLOAD DRAWING",
+          },
+          {
+            number: "04",
+            title: "Lower storage cap",
+            note: "Screw-on bottom container",
+            downloadLabel: "DOWNLOAD DRAWING",
           },
         ],
       },
     },
   }),
 ];
+
+export function getProjectById(id: string): Project | undefined {
+  return projects.find((project) => project.id === id);
+}

@@ -1,12 +1,10 @@
-import { ProjectHeader } from "@/components/project-header";
-import { ProjectMatrix } from "@/components/project-matrix";
-import { portfolio, projects } from "@/content/projects";
+import { ProjectGrid } from "@/components/project-grid";
+import { projects } from "@/content/projects";
 
-export default function ProjectPage() {
+export default function HomePage() {
   return (
-    <main className="mx-auto w-full max-w-[1600px] overflow-x-hidden px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
-      <ProjectHeader category={portfolio.category} title={portfolio.title} />
-      <ProjectMatrix projects={projects} />
+    <main className="w-full flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      <ProjectGrid projects={projects} />
     </main>
   );
 }

@@ -48,7 +48,7 @@ export function TechnicalDrawings({ intro, drawings }: TechnicalDrawingsProps) {
               </div>
             </div>
 
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-placeholder">
+            <div className="relative aspect-[4/3] w-full overflow-hidden">
               {drawing.imageHref ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

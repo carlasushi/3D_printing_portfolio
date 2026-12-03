@@ -10,6 +10,10 @@ type ModelViewerPanelProps = {
   downloadFileName?: string;
   downloadLabel?: string;
   label?: string;
+  initialView?: {
+    polarDeg: number;
+    azimuthDeg: number;
+  };
 };
 
 export function ModelViewerPanel({
@@ -20,6 +24,7 @@ export function ModelViewerPanel({
   downloadFileName,
   downloadLabel = "DOWNLOAD STL",
   label,
+  initialView,
 }: ModelViewerPanelProps) {
   const href = downloadHref ?? stlHref ?? glbSrc;
   const fileName =
@@ -30,6 +35,7 @@ export function ModelViewerPanel({
       <ModelViewer
         src={glbSrc}
         label={label}
+        initialView={initialView}
         className="aspect-[3/4] min-h-[18rem] w-full lg:min-h-[28rem]"
       />
       <div className="px-3 py-2 sm:px-4 sm:py-2">

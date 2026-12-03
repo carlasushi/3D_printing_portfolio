@@ -20,33 +20,33 @@ export function ProjectRow({ project }: ProjectRowProps) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="group flex w-full items-start justify-between gap-4 border-t border-line py-5 text-left transition-colors hover:bg-placeholder/40 sm:gap-6 sm:py-6"
+        className="group flex w-full items-start justify-between gap-4 border-t border-ink/15 py-5 text-left transition-colors hover:bg-placeholder/50 sm:gap-6 sm:py-6"
       >
-        <span className="min-w-0 space-y-2.5">
-          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+        <span className="min-w-0 space-y-2">
+          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span
               id={`project-${project.id}`}
-              className="text-[0.85rem] font-semibold uppercase tracking-[0.2em] text-ink sm:text-[1rem]"
+              className="text-[0.72rem] tracking-[-0.01em] text-ink/40 sm:text-[0.78rem]"
             >
               {project.index}
             </span>
             <span
-              className="text-[1.1rem] text-ink/40 sm:text-[1.25rem]"
+              className="text-[1rem] text-ink/25 sm:text-[1.1rem]"
               aria-hidden="true"
             >
               /
             </span>
-            <span className="text-[1.45rem] font-bold uppercase tracking-[0.12em] text-ink sm:text-[1.75rem]">
+            <span className="text-[1.25rem] font-medium tracking-[-0.02em] text-ink sm:text-[1.45rem]">
               {project.title}
             </span>
           </span>
 
-          <span className="block max-w-[42rem] text-[9px] font-semibold uppercase leading-relaxed tracking-[0.08em] text-ink/55 sm:text-[10px]">
+          <span className="block max-w-[42rem] text-[0.82rem] leading-relaxed tracking-[-0.01em] text-ink/55">
             {project.teaser}
           </span>
 
           {project.signals && project.signals.length > 0 ? (
-            <span className="block text-[9px] font-semibold uppercase tracking-[0.1em] text-ink/35 sm:text-[10px]">
+            <span className="block text-[0.72rem] tracking-[-0.01em] text-ink/35">
               {project.signals.join(" · ")}
             </span>
           ) : null}
@@ -58,7 +58,13 @@ export function ProjectRow({ project }: ProjectRowProps) {
       {open ? (
         <div id={panelId} className="pb-2">
           <div className="overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:thin]">
-            <div className="grid min-w-[820px] grid-cols-[1fr_1.45fr_1fr] items-start gap-0 border-t border-line lg:min-w-0">
+            <div
+              className={
+                project.layout === "cad"
+                  ? "grid min-w-[640px] grid-cols-2 items-start gap-0 border-t border-ink/15 lg:min-w-0"
+                  : "grid min-w-[820px] grid-cols-[1fr_1.45fr_1fr] items-start gap-0 border-t border-ink/15 lg:min-w-0"
+              }
+            >
               {project.stages.map((stage) => (
                 <StageColumn
                   key={`${project.id}-${stage.number}`}

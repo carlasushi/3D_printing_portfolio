@@ -6,11 +6,20 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
+export type ModelInitialView = {
+  /** Polar angle from +Y in degrees (0 = top-down, 90 = horizon). */
+  polarDeg: number;
+  /** Azimuth around Y in degrees. */
+  azimuthDeg: number;
+};
+
 type ModelViewerProps = {
   src: string;
   className?: string;
   /** Accessible label for the canvas region. */
   label?: string;
+  /** Landing / reset camera on the fitted sphere. */
+  initialView?: ModelInitialView;
 };
 
 type ViewerApi = {
@@ -43,6 +52,7 @@ export function ModelViewer({
   src,
   className = "",
   label = "Interactive 3D model",
+  initialView,
 }: ModelViewerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<ViewerApi | null>(null);
@@ -127,7 +137,13 @@ export function ModelViewer({
       camera.far = Math.max(distance * 100, 50);
       camera.updateProjectionMatrix();
 
-      camera.position.set(distance * 0.85, distance * 0.55, distance * 0.95);
+      const polarDeg = initialView?.polarDeg ?? 67;
+      const azimuthDeg = initialView?.azimuthDeg ?? 42;
+      camera.position.setFromSphericalCoords(
+        distance,
+        THREE.MathUtils.degToRad(polarDeg),
+        THREE.MathUtils.degToRad(azimuthDeg),
+      );
       controls.target.set(0, 0, 0);
       controls.minDistance = maxDim * 0.35;
       controls.maxDistance = maxDim * 8;
@@ -216,7 +232,7 @@ export function ModelViewer({
         host.removeChild(renderer.domElement);
       }
     };
-  }, [src]);
+  }, [src, initialView?.polarDeg, initialView?.azimuthDeg]);
 
   return (
     <div className={`relative isolate overflow-hidden bg-white ${className}`}>
