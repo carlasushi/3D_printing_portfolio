@@ -26,13 +26,28 @@ export type Specification = {
 export type ModelAsset = {
   /** Public path to a GLB for the interactive viewer. */
   glb: string;
-  /** Public path to the original STL download. */
-  stl: string;
+  /** Public path to an STL download (optional if downloading the GLB instead). */
+  stl?: string;
   /** Optional download filename hint for the browser. */
   stlFileName?: string;
-  /** Link text for the STL download. */
+  /** Override download URL (defaults to stl, or glb when stl is unset). */
+  downloadHref?: string;
+  downloadFileName?: string;
+  /** Link text for the file download. */
   downloadLabel?: string;
   label?: string;
+};
+
+/** Downloadable part drawing shown under the INPUT model / STL row. */
+export type TechnicalDrawing = {
+  number: string;
+  title: string;
+  /** Short part note visible under the title. */
+  note?: string;
+  imageHref?: string;
+  downloadHref?: string;
+  downloadFileName?: string;
+  downloadLabel?: string;
 };
 
 export type ProcessStep = {
@@ -43,6 +58,10 @@ export type ProcessStep = {
   model?: ModelAsset;
   /** Extra model viewers + STL downloads shown under the primary DOWNLOAD STL. */
   additionalModels?: ModelAsset[];
+  /** Optional one-line assembly context above technical drawings. */
+  drawingsIntro?: string;
+  /** Part drawings listed under the STL download (top → bottom assembly order). */
+  technicalDrawings?: TechnicalDrawing[];
   /** Rich FDM case study content for Section 02. */
   fdmCaseStudy?: FdmCaseStudy;
   specifications?: Specification[];
@@ -83,7 +102,7 @@ export const stage01Specifications: Specification[] = [
       },
     ],
   },
-  { label: "File format", value: "glTF | STL | gcode" },
+  { label: "File format", value: "glTF | STL" },
 ];
 
 /** Patch specification values by label without rewriting the whole list. */
@@ -140,6 +159,8 @@ export function createProjectStages(
       frames: override.frames ?? stage.frames,
       model: override.model ?? stage.model,
       additionalModels: override.additionalModels ?? stage.additionalModels,
+      drawingsIntro: override.drawingsIntro ?? stage.drawingsIntro,
+      technicalDrawings: override.technicalDrawings ?? stage.technicalDrawings,
       fdmCaseStudy: override.fdmCaseStudy ?? stage.fdmCaseStudy,
       specifications: override.specifications ?? stage.specifications,
     };
@@ -188,7 +209,6 @@ export const projects: Project[] = [
     title: "CRAB",
     teaser: "Cone 10 glazed porcelain from a three-part PLA mold enclosure.",
     signals: ["Kyoto", "Thin-wall 0.8 mm", "Heat-assisted demold"],
-    defaultExpanded: true,
     stages: {
       "01": {
         model: {
@@ -207,7 +227,20 @@ export const projects: Project[] = [
             label: "Cancer 5",
           },
         ],
-        specifications: stage01Specifications,
+        specifications: [
+          {
+            label: "Software",
+            entries: [
+              { text: "Nomad Sculpt", href: "https://nomadsculpt.com/manual/" },
+              { text: "Blender", href: "https://www.blender.org" },
+              {
+                text: "Formware (STL repair)",
+                href: "https://www.formware.co/onlinestlrepair",
+              },
+            ],
+          },
+          { label: "File format", value: "glTF | STL" },
+        ],
       },
       "02": {
         frames: [],
@@ -263,8 +296,55 @@ export const projects: Project[] = [
     signals: ["Vessel", "Mold enclosure", "Placeholder"],
     stages: {
       "01": {
-        frames: [{ label: "Thermos sculpt preview", emphasis: "primary" }],
-        specifications: stage01Specifications,
+        model: {
+          glb: "/models/thermos/pour-lid-spikes.glb",
+          stl: "/models/thermos/thermos.stl",
+          stlFileName: "thermos.stl",
+          downloadLabel: "DOWNLOAD THERMOS STL",
+          label: "Thermos pour lid spikes",
+        },
+        drawingsIntro:
+          "Four-part vessel · screw-on storage container at the base.",
+        technicalDrawings: [
+          {
+            number: "01",
+            title: "Top cap",
+            note: "Pour lid / outer cap",
+            downloadLabel: "DOWNLOAD DRAWING",
+          },
+          {
+            number: "02",
+            title: "Stopper cap",
+            note: "Inner seal / pour control",
+            downloadLabel: "DOWNLOAD DRAWING",
+          },
+          {
+            number: "03",
+            title: "Main body",
+            note: "Vacuum insulation wall",
+            downloadLabel: "DOWNLOAD DRAWING",
+          },
+          {
+            number: "04",
+            title: "Lower storage cap",
+            note: "Screw-on bottom container",
+            downloadLabel: "DOWNLOAD DRAWING",
+          },
+        ],
+        specifications: [
+          {
+            label: "Software",
+            entries: [
+              { text: "FreeCAD", href: "https://www.freecad.org" },
+              { text: "Nomad Sculpt", href: "https://nomadsculpt.com/manual/" },
+              {
+                text: "Formware (STL repair)",
+                href: "https://www.formware.co/onlinestlrepair",
+              },
+            ],
+          },
+          { label: "File format", value: "glTF | STL" },
+        ],
       },
       "02": {
         frames: [

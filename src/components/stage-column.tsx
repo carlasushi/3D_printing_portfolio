@@ -3,6 +3,7 @@ import { FdmPrintSection } from "@/components/fdm-print-section";
 import { MediaPlaceholder } from "@/components/media-placeholder";
 import { ModelViewerPanel } from "@/components/model-viewer-panel";
 import { SpecificationList } from "@/components/specification-list";
+import { TechnicalDrawings } from "@/components/technical-drawings";
 
 type StageColumnProps = {
   stage: ProcessStep;
@@ -35,6 +36,8 @@ export function StageColumn({ stage }: StageColumnProps) {
             glbSrc={stage.model.glb}
             stlHref={stage.model.stl}
             stlFileName={stage.model.stlFileName}
+            downloadHref={stage.model.downloadHref}
+            downloadFileName={stage.model.downloadFileName}
             downloadLabel={stage.model.downloadLabel}
             label={stage.model.label}
           />
@@ -46,10 +49,19 @@ export function StageColumn({ stage }: StageColumnProps) {
             glbSrc={extra.glb}
             stlHref={extra.stl}
             stlFileName={extra.stlFileName}
+            downloadHref={extra.downloadHref}
+            downloadFileName={extra.downloadFileName}
             downloadLabel={extra.downloadLabel}
             label={extra.label}
           />
         ))}
+
+        {stage.technicalDrawings && stage.technicalDrawings.length > 0 ? (
+          <TechnicalDrawings
+            intro={stage.drawingsIntro}
+            drawings={stage.technicalDrawings}
+          />
+        ) : null}
 
         {frames.map((frame) => (
           <MediaPlaceholder
