@@ -362,7 +362,6 @@ export const projects: Project[] = [
           bullets: [
             "Multi-part assembly with dedicated top cap, stopper, vacuum body, and lower storage cap",
             "Unusual screw-on container at the base for secondary storage",
-            "Models and drawings structured for outsourced fabrication in Taiwan",
             "Private collaboration — manufacturing partner details withheld",
           ],
         },
@@ -380,10 +379,6 @@ export const projects: Project[] = [
             entries: [
               { text: "FreeCAD", href: "https://www.freecad.org" },
               { text: "Nomad Sculpt", href: "https://nomadsculpt.com/manual/" },
-              {
-                text: "Formware (STL repair)",
-                href: "https://www.formware.co/onlinestlrepair",
-              },
             ],
           },
           { label: "File format", value: "glTF | STL" },
@@ -403,7 +398,7 @@ export const projects: Project[] = [
             imageHref: "/drawings/thermos/top-cap-tech-drawing.png",
             downloadHref: "/drawings/thermos/top-cap-tech-drawing.pdf",
             downloadFileName: "top-cap-tech-drawing.pdf",
-            downloadLabel: "DOWNLOAD DRAWING",
+            downloadLabel: "DOWNLOAD TOP CAP TECHNICAL DRAWING",
           },
           {
             number: "02",
@@ -412,7 +407,7 @@ export const projects: Project[] = [
             imageHref: "/drawings/thermos/stopper-cap-tech-drawing.png",
             downloadHref: "/drawings/thermos/stopper-cap-tech-drawing.pdf",
             downloadFileName: "stopper-cap-tech-drawing.pdf",
-            downloadLabel: "DOWNLOAD DRAWING",
+            downloadLabel: "DOWNLOAD STOPPER CAP TECHNICAL DRAWING",
           },
           {
             number: "03",
@@ -421,13 +416,16 @@ export const projects: Project[] = [
             imageHref: "/drawings/thermos/main-body-tech-drawing.png",
             downloadHref: "/drawings/thermos/main-body-tech-drawing.pdf",
             downloadFileName: "main-body-tech-drawing.pdf",
-            downloadLabel: "DOWNLOAD DRAWING",
+            downloadLabel: "DOWNLOAD MAIN BODY TECHNICAL DRAWING",
           },
           {
             number: "04",
             title: "Lower storage cap",
             note: "Screw-on bottom container",
-            downloadLabel: "DOWNLOAD DRAWING",
+            imageHref: "/drawings/thermos/lower-storage-cap-tech-drawing.png",
+            downloadHref: "/drawings/thermos/lower-storage-cap-tech-drawing.pdf",
+            downloadFileName: "lower-storage-cap-tech-drawing.pdf",
+            downloadLabel: "DOWNLOAD LOWER STORAGE CAP TECHNICAL DRAWING",
           },
         ],
       },

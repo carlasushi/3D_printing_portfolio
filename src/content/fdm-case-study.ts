@@ -171,7 +171,7 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
     source: blenderMoldBoxScript,
     downloadHref: "/scripts/blender_mold_box.py",
     downloadFileName: "blender_mold_box.py",
-    downloadLabel: "DOWNLOAD .PY",
+    downloadLabel: "DOWNLOAD BLENDER MOLD BOX .PY",
     adjustableParameters: [
       { name: "wall_thickness", description: "side-wall thickness." },
       { name: "outer_x", description: "outer width." },
@@ -195,7 +195,7 @@ export const cancerCrabFdmCaseStudy: FdmCaseStudy = {
       imageHref: "/images/fdm/prusaslicer-build-plate.jpg",
       downloadHref: "/models/crab/crab_mold_3_parts.bgcode",
       downloadFileName: "crab_mold_3_parts.bgcode",
-      downloadLabel: "DOWNLOAD BGCODE",
+      downloadLabel: "DOWNLOAD CRAB MOLD 3 PARTS BGCODE",
     },
   ],
   workflow:
