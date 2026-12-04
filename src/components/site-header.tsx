@@ -10,7 +10,7 @@ export function SiteHeader() {
 
   return (
     <header className="border-b border-ink">
-      <div className="flex items-center justify-between gap-6 px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
+      <div className="flex items-center justify-between gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7">
         <SiteLogo />
 
         <nav
@@ -38,7 +38,10 @@ export function SiteHeader() {
         </nav>
 
         {/* Spacer so centered nav stays balanced with the logo. */}
-        <span className="hidden w-[4.75rem] sm:block sm:w-[5.75rem] lg:w-[6.5rem]" aria-hidden="true" />
+        <span
+          className="hidden w-[7.5rem] sm:block sm:w-[9.5rem] lg:w-[11.5rem]"
+          aria-hidden="true"
+        />
       </div>
 
       <nav

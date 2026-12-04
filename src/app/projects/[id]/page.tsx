@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ProjectDetail } from "@/components/project-detail";
 import { getProjectById, projects } from "@/content/projects";
@@ -20,7 +21,21 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProjectPage({
+export default function ProjectPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <main className="w-full flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      <Suspense fallback={null}>
+        <ProjectContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function ProjectContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -29,9 +44,5 @@ export default async function ProjectPage({
   const project = getProjectById(id);
   if (!project) notFound();
 
-  return (
-    <main className="w-full flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
-      <ProjectDetail project={project} />
-    </main>
-  );
+  return <ProjectDetail project={project} />;
 }

@@ -13,9 +13,11 @@ export const navLinks = [
 export const aboutPage = {
   title: "About",
   intro:
-    "Carla Paloma works across digital fabrication and ceramics — CAD for manufacture, FDM mold systems, and studio porcelain.",
+    "I’m an artist and digital fabricator working where 3D modeling, additive manufacturing, and ceramics meet.",
   body: [
-    "This site collects selected projects: mold-to-porcelain sequences, multipartite CAD packages prepared for outsourced fabrication, and related studies.",
-    "More biographical detail and contact forthcoming.",
+    "Over the past several years I’ve built practical experience with FDM printing and CAD — from modeling and slicer prep to printer calibration, maintenance, and repair — mainly on Bambu Lab and Prusa systems. I’m also expanding into resin with an Anycubic Photon Mono.",
+    "I model in Nomad Sculpt, Blender, and FreeCAD, and prepare prints in Bambu Studio, PrusaSlicer, and Anycubic Photon Workshop. Much of my work focuses on functional parts, tooling, and multi-part mold systems: taking digital geometry through to objects that print cleanly and hold up in use.",
+    "I also bring a background in education, creative production, and program management. Having founded collaborative art projects and taught ceramics, I’m used to documenting processes, explaining technical work clearly, and moving between studio and shop contexts.",
+    "I studied molecular biology at the University of Buenos Aires and psychology at Victoria University of Wellington. I’m a native Spanish speaker, fluent in English, and speak Japanese at JLPT N3–N2 level.",
   ],
 };
