@@ -32,6 +32,12 @@ export function StageColumn({ stage }: StageColumnProps) {
       </h3>
 
       <div className="mt-5 flex flex-col gap-0">
+        {stage.narrative ? (
+          <div className="mb-6">
+            <StageNarrativeBlock narrative={stage.narrative} />
+          </div>
+        ) : null}
+
         {stage.model ? (
           <ModelViewerPanel
             glbSrc={stage.model.glb}
@@ -64,12 +70,6 @@ export function StageColumn({ stage }: StageColumnProps) {
             intro={stage.drawingsIntro}
             drawings={stage.technicalDrawings}
           />
-        ) : null}
-
-        {stage.narrative ? (
-          <div className="mt-6">
-            <StageNarrativeBlock narrative={stage.narrative} />
-          </div>
         ) : null}
 
         {frames.map((frame) => (

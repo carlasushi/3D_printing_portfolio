@@ -1,8 +1,34 @@
-import type { StageNarrative } from "@/content/projects";
+import Link from "next/link";
+import type { NarrativeBullet, StageNarrative } from "@/content/projects";
 
 type StageNarrativeBlockProps = {
   narrative: StageNarrative;
 };
+
+function bulletKey(item: NarrativeBullet): string {
+  return typeof item === "string" ? item : `${item.text}-${item.linkLabel ?? ""}`;
+}
+
+function BulletContent({ item }: { item: NarrativeBullet }) {
+  if (typeof item === "string") return item;
+
+  if (item.href && item.linkLabel) {
+    return (
+      <>
+        {item.text}{" "}
+        <Link
+          href={item.href}
+          className="underline decoration-line underline-offset-[3px] transition-opacity duration-200 hover:opacity-60"
+        >
+          {item.linkLabel}
+        </Link>
+        {item.afterLink ?? ""}
+      </>
+    );
+  }
+
+  return item.text;
+}
 
 export function StageNarrativeBlock({ narrative }: StageNarrativeBlockProps) {
   return (
@@ -15,11 +41,11 @@ export function StageNarrativeBlock({ narrative }: StageNarrativeBlockProps) {
         <ul className="space-y-2">
           {narrative.bullets.map((item) => (
             <li
-              key={item}
+              key={bulletKey(item)}
               className="text-[10px] font-medium leading-relaxed tracking-[0.01em] text-ink sm:text-[11px]"
             >
               <span className="mr-2 text-ink/35">—</span>
-              {item}
+              <BulletContent item={item} />
             </li>
           ))}
         </ul>

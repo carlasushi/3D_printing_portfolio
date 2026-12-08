@@ -21,6 +21,16 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
           <h1 className="font-mono text-[1.65rem] font-bold uppercase leading-tight tracking-[0.12em] text-ink sm:text-[2rem]">
             {project.title}
           </h1>
+          {project.teaser ? (
+            <p className="font-mono text-[0.95rem] uppercase tracking-[0.08em] text-ink/70 sm:text-[1rem]">
+              {project.teaser}
+            </p>
+          ) : null}
+          {project.series ? (
+            <p className="font-mono text-[0.78rem] uppercase tracking-[0.06em] text-ink/45">
+              {project.series}
+            </p>
+          ) : null}
         </div>
       </div>
 

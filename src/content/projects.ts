@@ -59,10 +59,21 @@ export type TechnicalDrawing = {
   downloadLabel?: string;
 };
 
+/** Bullet that may include an inline project/reference link. */
+export type NarrativeBullet =
+  | string
+  | {
+      text: string;
+      href?: string;
+      linkLabel?: string;
+      /** Text after the link (e.g. a closing parenthesis). */
+      afterLink?: string;
+    };
+
 /** Text brief for CAD / scope columns (no fabricated output). */
 export type StageNarrative = {
   summary: string;
-  bullets?: string[];
+  bullets?: NarrativeBullet[];
   note?: string;
 };
 
@@ -314,29 +325,104 @@ export const projects: Project[] = [
     },
   }),
   createProject({
-    id: "doll",
+    id: "scorpion",
     index: "PROJECT 02",
-    title: "Doll",
-    teaser: "",
-    series: "STL | RESIN print",
-    signals: ["San Francisco", "Multi-part mold", "Placeholder"],
+    title: "Scorpion",
+    teaser: "Two end outputs — porcelain + resin",
+    series: "STL | PLA | plaster mold | slip cast | resin print",
+    coverGlb: "/models/scorpion/scorpion.glb",
+    coverView: { polarDeg: 48, azimuthDeg: 32 },
+    signals: ["San Francisco", "Two end outputs"],
     stages: {
       "01": {
-        frames: [{ label: "Doll sculpt preview", emphasis: "primary" }],
-        specifications: stage01Specifications,
+        frames: [],
+        model: {
+          glb: "/models/scorpion/scorpion.glb",
+          downloadFileName: "scorpion.glb",
+          downloadLabel: "DOWNLOAD SCORPION STL",
+          label: "Scorpion sculpt",
+          initialView: { polarDeg: 48, azimuthDeg: 32 },
+        },
+        additionalModels: [
+          {
+            glb: "/models/scorpion/scorpion-mold.glb",
+            downloadFileName: "scorpion-mold.glb",
+            downloadLabel: "DOWNLOAD SCORPION BODY MOLD 1 STL",
+            label: "Scorpion body mold 1",
+            initialView: { polarDeg: 55, azimuthDeg: 35 },
+          },
+          {
+            glb: "/models/scorpion/scorpion-mold-2.glb",
+            stl: "/models/scorpion/scorpion-mold-2.stl",
+            stlFileName: "scorpion-mold-2.stl",
+            downloadLabel: "DOWNLOAD SCORPION TAIL STL",
+            label: "Scorpion tail",
+            initialView: { polarDeg: 55, azimuthDeg: 35 },
+          },
+        ],
+        narrative: {
+          summary:
+            "One sculpt, two end products. The same digital model was finished twice: once as slip-cast porcelain (crab workflow), once as a resin print. Each path yields a different physical object.",
+          bullets: [
+            {
+              text: "End output 1 — slip-cast porcelain via PLA mold tooling and plaster (same process as",
+              href: "/projects/cancer-crab",
+              linkLabel: "CRAB",
+              afterLink: ")",
+            },
+            "End output 2 — resin print as a finished object",
+          ],
+        },
+        specifications: [
+          {
+            label: "Software",
+            entries: [
+              { text: "Nomad Sculpt", href: "https://nomadsculpt.com/manual/" },
+              { text: "Blender", href: "https://www.blender.org" },
+              { text: "FreeCAD", href: "https://www.freecad.org" },
+              {
+                text: "Formware (STL repair)",
+                href: "https://www.formware.co/onlinestlrepair",
+              },
+              { text: "CHITUBOX", href: "https://www.chitubox.com" },
+            ],
+          },
+          { label: "File format", value: "glTF | STL" },
+        ],
       },
       "02": {
         frames: [
-          { label: "Mold / slicer evidence", emphasis: "primary" },
-          { label: "Print arrangement", emphasis: "secondary" },
+          {
+            label: "Toward porcelain — PLA mold / plaster / slip cast",
+            emphasis: "primary",
+            caption: "Process leading to end output 1 (porcelain).",
+          },
+          {
+            label: "Toward resin — slicer / print arrangement",
+            emphasis: "secondary",
+            caption: "Process leading to end output 2 (resin print).",
+          },
+        ],
+        specifications: [
+          { label: "End output 1", value: "Porcelain (PLA → plaster → slip cast)" },
+          { label: "End output 2", value: "Resin print" },
+          { label: "Slicer", value: "CHITUBOX · Bambu Studio" },
         ],
       },
       "03": {
+        title: "OUTPUTS",
         frames: [
           {
-            label: "Finished porcelain",
-            emphasis: "sole",
-            caption: "Output study — content forthcoming.",
+            label: "End output 1 — porcelain",
+            emphasis: "primary",
+            caption:
+              "END OUTPUT 1\nSLIP-CAST PORCELAIN\nSeparate finished piece\nContent forthcoming.",
+          },
+          {
+            label: "End output 2 — resin print",
+            emphasis: "secondary",
+            caption:
+              "END OUTPUT 2\nRESIN PRINT\nSeparate finished piece\nContent forthcoming.",
           },
         ],
       },
