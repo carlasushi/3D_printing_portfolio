@@ -79,22 +79,6 @@ export function CodeAccordion({ script }: CodeAccordionProps) {
               </ul>
             </div>
 
-            <div>
-              <h5 className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink">
-                Run in Blender
-              </h5>
-              <ol className="mt-2 list-decimal space-y-1.5 pl-4">
-                {script.runSteps.map((step) => (
-                  <li
-                    key={step}
-                    className="text-[9px] font-semibold uppercase tracking-[0.08em] text-ink sm:text-[10px]"
-                  >
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </div>
-
             <p className="whitespace-pre-line text-[9px] font-semibold uppercase leading-relaxed tracking-[0.08em] text-ink/55 sm:text-[10px]">
               {script.note}
             </p>

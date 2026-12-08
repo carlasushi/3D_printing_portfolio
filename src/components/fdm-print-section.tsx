@@ -85,26 +85,27 @@ function DetailBlock({
 }
 
 export function FdmPrintSection({ caseStudy }: FdmPrintSectionProps) {
-  const buildPlateEvidence = caseStudy.evidence.find(
-    (item) => item.label === "PRUSASLICER / BUILD PLATE",
+  const buildPlateEvidence = caseStudy.evidence.filter((item) =>
+    item.label.includes("BUILD PLATE"),
   );
   const remainingEvidence = caseStudy.evidence.filter(
-    (item) => item.label !== "PRUSASLICER / BUILD PLATE",
+    (item) => !item.label.includes("BUILD PLATE"),
   );
 
   return (
     <div className="mt-5 flex flex-col gap-0">
-      {buildPlateEvidence ? (
+      {buildPlateEvidence.map((item) => (
         <EvidencePlaceholder
-          label={buildPlateEvidence.label}
-          description={buildPlateEvidence.description}
-          imageHref={buildPlateEvidence.imageHref}
-          downloadHref={buildPlateEvidence.downloadHref}
-          downloadFileName={buildPlateEvidence.downloadFileName}
-          downloadLabel={buildPlateEvidence.downloadLabel}
+          key={item.label}
+          label={item.label}
+          description={item.description}
+          imageHref={item.imageHref}
+          downloadHref={item.downloadHref}
+          downloadFileName={item.downloadFileName}
+          downloadLabel={item.downloadLabel}
           size="model"
         />
-      ) : null}
+      ))}
 
       <div className="flex flex-col gap-8 px-0 py-5 sm:py-6">
         <header className="border-b border-line pb-5">
@@ -118,7 +119,7 @@ export function FdmPrintSection({ caseStudy }: FdmPrintSectionProps) {
 
         <section>
           <h4 className="text-[0.95rem] font-bold uppercase tracking-[0.12em] text-ink sm:text-[1.05rem]">
-            Print Specifications
+            {caseStudy.printerSpecsHeading ?? "Print Specifications"}
           </h4>
           <div className="mt-3">
             <SpecificationList

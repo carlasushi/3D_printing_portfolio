@@ -1,12 +1,16 @@
 import Link from "next/link";
 import type { Project } from "@/content/projects";
+import { ProjectSection } from "@/components/project-section";
 import { StageColumn } from "@/components/stage-column";
+import { StageNarrativeBlock } from "@/components/stage-narrative";
 
 type ProjectDetailProps = {
   project: Project;
 };
 
 export function ProjectDetail({ project }: ProjectDetailProps) {
+  const hasSections = Boolean(project.sections?.length);
+
   return (
     <article>
       <div className="mb-8 space-y-3">
@@ -32,24 +36,42 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
             </p>
           ) : null}
         </div>
+
+        {project.intro ? (
+          <div className="max-w-[40rem] pt-3">
+            <StageNarrativeBlock narrative={project.intro} />
+          </div>
+        ) : null}
       </div>
 
-      <div className="overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:thin]">
-        <div
-          className={
-            project.layout === "cad"
-              ? "grid min-w-[640px] grid-cols-1 items-start gap-0 md:grid-cols-[1.35fr_1fr] lg:min-w-0"
-              : "grid min-w-[820px] grid-cols-[1fr_1.45fr_1fr] items-start gap-0 lg:min-w-0"
-          }
-        >
-          {project.stages.map((stage) => (
-            <StageColumn
-              key={`${project.id}-${stage.number}`}
-              stage={stage}
+      {hasSections ? (
+        <div className="border-b border-ink">
+          {project.sections!.map((section) => (
+            <ProjectSection
+              key={section.id}
+              projectId={project.id}
+              section={section}
             />
           ))}
         </div>
-      </div>
+      ) : (
+        <div className="overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:thin]">
+          <div
+            className={
+              project.layout === "cad"
+                ? "grid min-w-[640px] grid-cols-1 items-start gap-0 md:grid-cols-[1.35fr_1fr] lg:min-w-0"
+                : "grid min-w-[820px] grid-cols-[1fr_1.45fr_1fr] items-start gap-0 lg:min-w-0"
+            }
+          >
+            {project.stages.map((stage) => (
+              <StageColumn
+                key={`${project.id}-${stage.number}`}
+                stage={stage}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </article>
   );
 }
