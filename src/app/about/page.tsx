@@ -23,6 +23,25 @@ export default function AboutPage() {
             {paragraph}
           </p>
         ))}
+
+        {aboutPage.sections.map((section) => (
+          <section key={section.heading} className="space-y-3 border-t border-line pt-6">
+            <h2 className="font-mono text-[0.85rem] font-bold uppercase tracking-[0.14em] text-ink sm:text-[0.95rem]">
+              {section.heading}
+            </h2>
+            <ul className="space-y-2.5">
+              {section.items.map((item) => (
+                <li
+                  key={item}
+                  className="font-mono text-[0.85rem] leading-relaxed tracking-[0.01em] text-ink/60 sm:text-[0.9rem]"
+                >
+                  <span className="mr-2 text-ink/35">—</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
     </main>
   );
