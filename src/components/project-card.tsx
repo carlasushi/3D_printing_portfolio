@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import type { Project } from "@/content/projects";
 import { ModelViewer } from "@/components/model-viewer";
+import { ScrambleText } from "@/components/scramble-text";
 
 type ProjectCardProps = {
   project: Project;
@@ -10,10 +14,25 @@ const mediaClassName = "aspect-[3/4] w-full";
 
 export function ProjectCard({ project }: ProjectCardProps) {
   const href = `/projects/${project.id}`;
+  const [hovered, setHovered] = useState(false);
 
   return (
-    <article className="group flex h-full flex-col">
-      <div className={`relative overflow-hidden bg-placeholder ${mediaClassName}`}>
+    <article
+      className="group flex h-full flex-col"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setHovered(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setHovered(false);
+        }
+      }}
+    >
+      <div
+        className={`relative overflow-hidden bg-placeholder transition-[box-shadow] duration-300 ease-out ${mediaClassName} ${
+          hovered ? "shadow-[inset_0_0_0_1px_rgba(17,17,17,0.16)]" : ""
+        }`}
+      >
         {project.coverGlb ? (
           <ModelViewer
             src={project.coverGlb}
@@ -22,12 +41,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
             className="absolute inset-0 h-full w-full"
           />
         ) : (
-          <Link href={href} className="absolute inset-0 block">
+          <div className="absolute inset-0">
             {project.coverHref ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={project.coverHref}
-                alt={project.title}
+                alt=""
                 className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             ) : (
@@ -37,22 +56,27 @@ export function ProjectCard({ project }: ProjectCardProps) {
                 </p>
               </div>
             )}
-          </Link>
+          </div>
         )}
+
+        {/* Quiet viewfinder corners — no text over the model */}
+        <div
+          aria-hidden="true"
+          className={`project-frame pointer-events-none absolute inset-3 z-10 transition-opacity duration-300 ${
+            hovered ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <span className="project-frame__corner project-frame__corner--tl" />
+          <span className="project-frame__corner project-frame__corner--tr" />
+          <span className="project-frame__corner project-frame__corner--bl" />
+          <span className="project-frame__corner project-frame__corner--br" />
+        </div>
       </div>
 
       <div className="space-y-1.5 pt-3">
-        <Link href={href} className="block space-y-1.5">
-          <h2 className="text-[0.92rem] font-medium uppercase leading-snug tracking-[-0.015em] text-ink underline decoration-transparent underline-offset-[5px] transition-colors duration-200 group-hover:decoration-ink">
-            {project.title}
-            {project.teaser ? (
-              <>
-                <span className="text-ink/35"> — </span>
-                <span className="font-normal text-ink/70 no-underline">
-                  {project.teaser}
-                </span>
-              </>
-            ) : null}
+        <div className="space-y-1.5">
+          <h2 className="text-[0.92rem] font-medium uppercase leading-snug tracking-[-0.015em] text-ink">
+            <ScrambleText text={project.title} active={hovered} durationMs={520} />
           </h2>
 
           {project.series ? (
@@ -66,11 +90,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
               {project.signals[0]}
             </p>
           ) : null}
-        </Link>
+        </div>
 
         <Link
           href={href}
-          className="link-ref inline-block pt-2 text-[0.72rem] font-bold uppercase tracking-[0.14em] text-ink underline decoration-line underline-offset-[4px] transition-opacity duration-200 hover:opacity-55"
+          className={`link-ref inline-block pt-2 text-[0.72rem] font-bold uppercase tracking-[0.14em] text-ink underline decoration-line underline-offset-[4px] transition-opacity duration-200 ${
+            hovered ? "opacity-100" : "opacity-65"
+          }`}
         >
           View project
         </Link>

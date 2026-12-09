@@ -92,6 +92,39 @@ a.link-ref:focus-visible {
   transition: opacity 1.2s ease-in-out;
 }
 
+/* Quiet viewfinder frame on project media hover */
+.project-frame__corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(17, 17, 17, 0.55);
+  border-style: solid;
+}
+
+.project-frame__corner--tl {
+  top: 0;
+  left: 0;
+  border-width: 1px 0 0 1px;
+}
+
+.project-frame__corner--tr {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+}
+
+.project-frame__corner--bl {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+}
+
+.project-frame__corner--br {
+  right: 0;
+  bottom: 0;
+  border-width: 0 1px 1px 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .evidence-photo {
     transition: none;
@@ -99,5 +132,9 @@ a.link-ref:focus-visible {
 
   .group:hover img {
     transform: none !important;
+  }
+
+  .project-frame {
+    transition: none !important;
   }
 }
