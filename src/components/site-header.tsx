@@ -2,8 +2,41 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { ScrambleText } from "@/components/scramble-text";
 import { SiteLogo } from "@/components/site-logo";
 import { navLinks } from "@/content/site";
+
+function NavLink({
+  href,
+  label,
+  active,
+  className,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+  className: string;
+}) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <Link
+      href={href}
+      className={className}
+      aria-current={active ? "page" : undefined}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+    >
+      <ScrambleText text={label} active={hovered} durationMs={520} />
+    </Link>
+  );
+}
+
+const navType =
+  "text-[1.35rem] font-normal uppercase leading-tight tracking-[-0.02em] sm:text-[1.55rem]";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -24,22 +57,20 @@ export function SiteHeader() {
                 : pathname === link.href || pathname.startsWith(`${link.href}/`);
 
             return (
-              <Link
+              <NavLink
                 key={link.href}
                 href={link.href}
-                className={`text-[0.95rem] font-bold uppercase tracking-[0.12em] transition-opacity duration-200 hover:opacity-55 sm:text-[1.05rem] ${
-                  active ? "text-ink" : "text-ink/55"
-                }`}
-              >
-                {link.label}
-              </Link>
+                label={link.label}
+                active={active}
+                className={`${navType} ${active ? "text-ink" : "text-ink/55"}`}
+              />
             );
           })}
         </nav>
 
         {/* Spacer so centered nav stays balanced with the logo. */}
         <span
-          className="hidden w-[7.5rem] sm:block sm:w-[9.5rem] lg:w-[11.5rem]"
+          className="hidden w-[7.5rem] sm:block sm:w-[9.5rem] md:w-[5.6rem]"
           aria-hidden="true"
         />
       </div>
@@ -55,15 +86,13 @@ export function SiteHeader() {
               : pathname === link.href || pathname.startsWith(`${link.href}/`);
 
           return (
-            <Link
+            <NavLink
               key={link.href}
               href={link.href}
-              className={`shrink-0 text-[0.95rem] font-bold uppercase tracking-[0.12em] sm:text-[1.05rem] ${
-                active ? "text-ink" : "text-ink/50"
-              }`}
-            >
-              {link.label}
-            </Link>
+              label={link.label}
+              active={active}
+              className={`shrink-0 ${navType} ${active ? "text-ink" : "text-ink/50"}`}
+            />
           );
         })}
       </nav>

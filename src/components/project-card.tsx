@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/content/projects";
 import { ModelViewer } from "@/components/model-viewer";
+import { PageCornerLines } from "@/components/page-corner-lines";
 import { ScrambleText } from "@/components/scramble-text";
 
 type ProjectCardProps = {
@@ -15,12 +16,37 @@ const mediaClassName = "aspect-[3/4] w-full";
 export function ProjectCard({ project }: ProjectCardProps) {
   const href = `/projects/${project.id}`;
   const [hovered, setHovered] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!hovered) return;
+
+    const clearIfOutside = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") return;
+      const article = articleRef.current;
+      if (!article?.contains(event.target as Node | null)) {
+        setHovered(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", clearIfOutside);
+    return () => document.removeEventListener("pointerdown", clearIfOutside);
+  }, [hovered]);
 
   return (
     <article
+      ref={articleRef}
       className="group flex h-full flex-col"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") setHovered(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== "touch") setHovered(false);
+      }}
+      onPointerDown={(event) => {
+        if (event.pointerType === "touch") setHovered(true);
+      }}
       onFocusCapture={() => setHovered(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -61,6 +87,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
         {/* Quiet viewfinder corners — no text over the model */}
         <div
+          ref={frameRef}
           aria-hidden="true"
           className={`project-frame pointer-events-none absolute inset-3 z-10 transition-opacity duration-300 ${
             hovered ? "opacity-100" : "opacity-0"
@@ -73,33 +100,31 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
       </div>
 
+      <PageCornerLines active={hovered} anchorRef={frameRef} />
+
       <div className="space-y-1.5 pt-3">
-        <div className="space-y-1.5">
-          <h2 className="text-[0.92rem] font-medium uppercase leading-snug tracking-[-0.015em] text-ink">
-            <ScrambleText text={project.title} active={hovered} durationMs={520} />
-          </h2>
+        <h2 className="flex flex-col items-start text-[1.35rem] font-normal uppercase leading-tight tracking-[-0.02em] text-ink sm:text-[1.55rem]">
+          <ScrambleText text={project.title} active={hovered} durationMs={520} />
+          <Link
+            href={href}
+            className="link-ref inline-flex items-baseline gap-x-[0.4em] font-normal underline decoration-line underline-offset-[0.18em]"
+          >
+            <span aria-hidden="true">-</span>
+            View project
+          </Link>
+        </h2>
 
-          {project.series ? (
-            <p className="text-[0.78rem] uppercase tracking-[-0.01em] text-ink/45">
-              {project.series}
-            </p>
-          ) : null}
+        {project.series ? (
+          <p className="text-[0.78rem] uppercase tracking-[-0.01em] text-ink/45">
+            {project.series}
+          </p>
+        ) : null}
 
-          {project.signals && project.signals.length > 0 ? (
-            <p className="pt-1 text-[0.78rem] uppercase tracking-[-0.01em] text-ink">
-              {project.signals[0]}
-            </p>
-          ) : null}
-        </div>
-
-        <Link
-          href={href}
-          className={`link-ref inline-block pt-2 text-[0.72rem] font-bold uppercase tracking-[0.14em] text-ink underline decoration-line underline-offset-[4px] transition-opacity duration-200 ${
-            hovered ? "opacity-100" : "opacity-65"
-          }`}
-        >
-          View project
-        </Link>
+        {project.signals && project.signals.length > 0 ? (
+          <p className="pt-1 text-[0.78rem] uppercase tracking-[-0.01em] text-ink">
+            {project.signals[0]}
+          </p>
+        ) : null}
       </div>
     </article>
   );

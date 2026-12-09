@@ -18,7 +18,7 @@ function BulletContent({ item }: { item: NarrativeBullet }) {
         {item.text}{" "}
         <Link
           href={item.href}
-          className="underline decoration-line underline-offset-[3px] transition-opacity duration-200 hover:opacity-60"
+          className="underline decoration-line underline-offset-[3px]"
         >
           {item.linkLabel}
         </Link>

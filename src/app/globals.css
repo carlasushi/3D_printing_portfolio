@@ -8,7 +8,7 @@
   --ink: #111111;
   --muted: #555555;
   --line: var(--ink);
-  --link-hover: #111111;
+  --link-hover: #0066ff;
 }
 
 @theme inline {
@@ -49,20 +49,21 @@ select {
   color: var(--background);
 }
 
-a:focus-visible {
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
-}
-
-a.link-ref {
+a {
   transition:
+    color 160ms ease,
     opacity 160ms ease,
     text-decoration-color 160ms ease;
 }
 
-a.link-ref:hover,
-a.link-ref:focus-visible {
-  opacity: 0.55;
+a:hover,
+a:focus-visible {
+  color: var(--link-hover);
+}
+
+a:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .evidence-photo {

@@ -16,7 +16,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
       <div className="mb-8 space-y-3">
         <Link
           href="/"
-          className="inline-block font-mono text-[0.95rem] uppercase tracking-[0.12em] text-ink/45 transition-opacity duration-200 hover:opacity-60 sm:text-[1rem]"
+          className="inline-block font-mono text-[0.95rem] uppercase tracking-[0.12em] text-ink/45 sm:text-[1rem]"
         >
           ← Projects
         </Link>

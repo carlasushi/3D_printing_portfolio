@@ -9,7 +9,10 @@ type SiteShellProps = {
 export function SiteShell({ children }: SiteShellProps) {
   return (
     <div className="flex min-h-full flex-col p-2 sm:p-3">
-      <div className="flex min-h-[calc(100dvh-1rem)] flex-1 flex-col border border-ink bg-background sm:min-h-[calc(100dvh-1.5rem)]">
+      <div
+        data-page-frame
+        className="flex min-h-[calc(100dvh-1rem)] flex-1 flex-col border border-ink bg-background sm:min-h-[calc(100dvh-1.5rem)]"
+      >
         <SiteHeader />
         <div className="flex flex-1 flex-col">{children}</div>
       </div>

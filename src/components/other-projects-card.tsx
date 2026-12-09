@@ -11,7 +11,7 @@ export function OtherProjectsCard() {
       </div>
 
       <div className="space-y-1.5 pt-3">
-        <h2 className="text-[0.92rem] font-medium uppercase leading-snug tracking-[-0.015em] text-ink">
+        <h2 className="text-[1.35rem] font-normal uppercase leading-tight tracking-[-0.02em] text-ink sm:text-[1.55rem]">
           Other projects
         </h2>
       </div>
