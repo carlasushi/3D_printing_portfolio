@@ -20,8 +20,8 @@ export const aboutPage = {
   intro:
     "I’m an artist, educator, and digital fabricator working across 3D modeling, additive manufacturing, and ceramics.",
   body: [
-    "I work with FDM and CAD on Bambu Lab and Prusa systems — modeling, slicing, calibration, and maintenance — and with resin on an Anycubic Photon Mono. Tools include Nomad Sculpt, Blender, FreeCAD, Bambu Studio, PrusaSlicer, and CHITUBOX, with a focus on tooling and multi-part molds for ceramic prototypes.",
-    "Alongside fabrication, I’ve spent over a decade teaching, directing programs, and building collaborative studio communities. My ceramics practice covers kiln firing and maintenance, glaze making, and the day-to-day technical work that keeps a studio running.",
+    "I work with FDM and CAD on Bambu Lab and Prusa systems — modeling, slicing, calibration, and maintenance. Tools include Nomad Sculpt, Blender, FreeCAD, Bambu Studio, and PrusaSlicer, with a focus on tooling and multi-part molds for ceramic prototypes.",
+    "Alongside fabrication, I’ve worked as a ceramic studio technician — firing and maintaining kilns, mixing and testing glazes, and keeping day-to-day studio systems running. I’ve also spent over a decade directing programs and building collaborative studio communities.",
   ],
   sections: [
     {
@@ -39,7 +39,7 @@ export const aboutPage = {
       heading: "Clay shows",
       items: [
         "2026–2027 — Preparing a show for FAB CAFE Kyoto (ongoing)",
-        "Show — Donoma Studio, Kyoto (November 2025)",
+        "Group show — Donoma Studio, Kyoto (2025)",
         "Group show — Shun Yoshino Studio, Hiroshima (2024)",
         "Animal Spirits — Cosmic Order collection presented at Proof Lab, Mill Valley (2023)",
         "Odd Numbers — opening at The Workroom, Mill Valley (December 2022), featuring Cosmic Order Ceramics and local artists",
