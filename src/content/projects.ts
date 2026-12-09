@@ -2,6 +2,7 @@ import type { FdmCaseStudy } from "@/content/fdm-case-study";
 import {
   cancerCrabFdmCaseStudy,
   scorpionPorcelainFdmCaseStudy,
+  scorpionResinCaseStudy,
 } from "@/content/fdm-case-study";
 
 export type MediaEmphasis = "primary" | "secondary" | "sole";
@@ -355,8 +356,8 @@ export const projects: Project[] = [
     id: "scorpion",
     index: "PROJECT 02",
     title: "Scorpion",
-    teaser: "Two end outputs — porcelain + resin",
-    series: "STL | PLA | plaster mold | slip cast | resin print",
+    teaser: "Two end outputs — resin + porcelain",
+    series: "STL | resin print | PLA | plaster mold | slip cast",
     coverGlb: "/models/scorpion/scorpion.glb",
     coverView: { polarDeg: 48, azimuthDeg: 32 },
     signals: ["San Francisco", "Two end outputs"],
@@ -364,16 +365,63 @@ export const projects: Project[] = [
       summary:
         "One sculpt, two end products. The same digital model was finished twice: once as slip-cast porcelain (crab workflow), once as a resin print. Each path yields a different physical object.",
       bullets: [
+        "End output 1 — resin print as a finished object",
         {
-          text: "End output 1 — slip-cast porcelain via PLA mold tooling and plaster (same process as",
+          text: "End output 2 — slip-cast porcelain via PLA mold tooling and plaster (same process as",
           href: "/projects/cancer-crab",
           linkLabel: "CRAB",
           afterLink: ")",
         },
-        "End output 2 — resin print as a finished object",
       ],
     },
     sections: [
+      {
+        id: "resin",
+        title: "Resin print",
+        signals: ["MSLA", "Anycubic Photon Mono", "CHITUBOX"],
+        defaultOpen: false,
+        stages: createProjectStages({
+          "01": {
+            frames: [],
+            model: {
+              glb: "/models/scorpion/scorpion.glb",
+              downloadFileName: "scorpion.glb",
+              downloadLabel: "DOWNLOAD SCORPION STL",
+              label: "Scorpion sculpt",
+              initialView: { polarDeg: 48, azimuthDeg: 32 },
+            },
+            specifications: [
+              {
+                label: "Software",
+                entries: [
+                  { text: "Nomad Sculpt", href: "https://nomadsculpt.com/manual/" },
+                  { text: "Blender", href: "https://www.blender.org" },
+                  { text: "CHITUBOX", href: "https://www.chitubox.com" },
+                ],
+              },
+              { label: "Printer", value: "Anycubic Photon Mono" },
+              { label: "Resin", value: "Anycubic ABS-Like Resin+ (transparent)" },
+              { label: "File format", value: "glTF | STL | .pwmo" },
+            ],
+          },
+          "02": {
+            frames: [],
+            specifications: [],
+            fdmCaseStudy: scorpionResinCaseStudy,
+          },
+          "03": {
+            frames: [
+              {
+                label: "FINISHED TRANSPARENT RESIN PRINT",
+                emphasis: "sole",
+                imageHref: "/images/scorpion/scorpion-resin-print.jpg",
+                caption:
+                  "END OUTPUT 1\nRESULT: TRANSPARENT RESIN PRINT\nANYCUBIC ABS-LIKE RESIN+\nSAN FRANCISCO",
+              },
+            ],
+          },
+        }),
+      },
       {
         id: "porcelain",
         title: "Porcelain",
@@ -439,59 +487,7 @@ export const projects: Project[] = [
                 emphasis: "sole",
                 imageHref: "/images/scorpion/scorpion-fired.jpg",
                 caption:
-                  "END OUTPUT 1\nRESULT: FIRED PORCELAIN\n△6: 1222°C | 2232°F\nSAN FRANCISCO",
-              },
-            ],
-          },
-        }),
-      },
-      {
-        id: "resin",
-        title: "Resin print",
-        signals: ["CHITUBOX", "Resin"],
-        defaultOpen: false,
-        stages: createProjectStages({
-          "01": {
-            frames: [],
-            model: {
-              glb: "/models/scorpion/scorpion.glb",
-              downloadFileName: "scorpion.glb",
-              downloadLabel: "DOWNLOAD SCORPION STL",
-              label: "Scorpion sculpt",
-              initialView: { polarDeg: 48, azimuthDeg: 32 },
-            },
-            specifications: [
-              {
-                label: "Software",
-                entries: [
-                  { text: "Nomad Sculpt", href: "https://nomadsculpt.com/manual/" },
-                  { text: "Blender", href: "https://www.blender.org" },
-                  { text: "CHITUBOX", href: "https://www.chitubox.com" },
-                ],
-              },
-              { label: "File format", value: "glTF | STL" },
-            ],
-          },
-          "02": {
-            frames: [
-              {
-                label: "Slicer / print arrangement",
-                emphasis: "primary",
-                caption: "Direct resin print from the sculpt.",
-              },
-            ],
-            specifications: [
-              { label: "Process", value: "Resin print" },
-              { label: "Slicer", value: "CHITUBOX · Bambu Studio" },
-            ],
-          },
-          "03": {
-            frames: [
-              {
-                label: "End output 2 — resin print",
-                emphasis: "sole",
-                caption:
-                  "END OUTPUT 2\nRESIN PRINT\nSeparate finished piece\nContent forthcoming.",
+                  "END OUTPUT 2\nRESULT: FIRED PORCELAIN\n△6: 1222°C | 2232°F\nSAN FRANCISCO",
               },
             ],
           },

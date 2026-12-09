@@ -15,7 +15,7 @@ function DetailBlock({
   script,
 }: {
   detail: OptimizationDetail;
-  script: FdmCaseStudy["script"];
+  script?: FdmCaseStudy["script"];
 }) {
   switch (detail.type) {
     case "paragraph":
@@ -78,23 +78,44 @@ function DetailBlock({
         </p>
       );
     case "script":
-      return <ScriptDownload script={script} />;
+      return script ? <ScriptDownload script={script} /> : null;
+    case "download":
+      return detail.href ? (
+        <a
+          href={detail.href}
+          download={detail.fileName}
+          className="link-ref inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[4px] sm:text-[11px]"
+        >
+          {detail.label}
+        </a>
+      ) : (
+        <span className="inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-ink/45 underline decoration-line underline-offset-[4px] sm:text-[11px]">
+          {detail.label}
+          <span className="ml-2 no-underline">— forthcoming</span>
+        </span>
+      );
     default:
       return null;
   }
 }
 
+function isLeadEvidence(label: string, placement?: "lead" | "gallery") {
+  if (placement === "lead") return true;
+  if (placement === "gallery") return false;
+  return label.includes("BUILD PLATE");
+}
+
 export function FdmPrintSection({ caseStudy }: FdmPrintSectionProps) {
-  const buildPlateEvidence = caseStudy.evidence.filter((item) =>
-    item.label.includes("BUILD PLATE"),
+  const leadEvidence = caseStudy.evidence.filter((item) =>
+    isLeadEvidence(item.label, item.placement),
   );
   const remainingEvidence = caseStudy.evidence.filter(
-    (item) => !item.label.includes("BUILD PLATE"),
+    (item) => !isLeadEvidence(item.label, item.placement),
   );
 
   return (
     <div className="mt-5 flex flex-col gap-0">
-      {buildPlateEvidence.map((item) => (
+      {leadEvidence.map((item) => (
         <EvidencePlaceholder
           key={item.label}
           label={item.label}
@@ -131,7 +152,7 @@ export function FdmPrintSection({ caseStudy }: FdmPrintSectionProps) {
 
         <section className="space-y-1">
           <h4 className="text-[0.95rem] font-bold uppercase tracking-[0.12em] text-ink sm:text-[1.05rem]">
-            Print Adjustments
+            {caseStudy.adjustmentsHeading ?? "Print Adjustments"}
           </h4>
           <div className="mt-2">
             {caseStudy.optimizations.map((block) => (
@@ -151,33 +172,44 @@ export function FdmPrintSection({ caseStudy }: FdmPrintSectionProps) {
               </OptimizationAccordion>
             ))}
           </div>
+          {caseStudy.printFileDownload ? (
+            <a
+              href={caseStudy.printFileDownload.href}
+              download={caseStudy.printFileDownload.fileName}
+              className="link-ref mt-4 inline-block text-[10px] font-bold uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[4px] sm:text-[11px]"
+            >
+              {caseStudy.printFileDownload.label}
+            </a>
+          ) : null}
         </section>
 
-        <section className="border-t border-line pt-5">
-          <ProcessAccordion
-            title={caseStudy.plasterMoldProduction.title}
-            signals={[caseStudy.plasterMoldProduction.process]}
-          >
-            <p className="text-[9px] font-semibold uppercase leading-relaxed tracking-[0.08em] text-ink/50 sm:text-[10px]">
-              {caseStudy.plasterMoldProduction.summary}
-            </p>
-            <PlasterExample
-              imageHref={caseStudy.plasterMoldProduction.imageHref}
-              label={caseStudy.plasterMoldProduction.imageLabel}
-            />
-            <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-ink/40 sm:text-[10px]">
-              Reference:{" "}
-              <a
-                href={caseStudy.plasterMoldProduction.referenceHref}
-                target="_blank"
-                rel="noreferrer"
-                className="link-ref underline decoration-line underline-offset-[3px]"
-              >
-                {caseStudy.plasterMoldProduction.referenceLabel}
-              </a>
-            </p>
-          </ProcessAccordion>
-        </section>
+        {caseStudy.plasterMoldProduction ? (
+          <section className="border-t border-line pt-5">
+            <ProcessAccordion
+              title={caseStudy.plasterMoldProduction.title}
+              signals={[caseStudy.plasterMoldProduction.process]}
+            >
+              <p className="text-[9px] font-semibold uppercase leading-relaxed tracking-[0.08em] text-ink/50 sm:text-[10px]">
+                {caseStudy.plasterMoldProduction.summary}
+              </p>
+              <PlasterExample
+                imageHref={caseStudy.plasterMoldProduction.imageHref}
+                label={caseStudy.plasterMoldProduction.imageLabel}
+              />
+              <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-ink/40 sm:text-[10px]">
+                Reference:{" "}
+                <a
+                  href={caseStudy.plasterMoldProduction.referenceHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link-ref underline decoration-line underline-offset-[3px]"
+                >
+                  {caseStudy.plasterMoldProduction.referenceLabel}
+                </a>
+              </p>
+            </ProcessAccordion>
+          </section>
+        ) : null}
 
         {remainingEvidence.length > 0 ? (
           <section className="space-y-4 border-t border-line pt-5">

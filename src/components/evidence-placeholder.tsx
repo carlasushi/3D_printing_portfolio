@@ -26,7 +26,7 @@ export function EvidencePlaceholder({
   const titleId = useId();
   const isModelSize = size === "model";
   const hasImage = Boolean(imageHref);
-  const showDownloadRow = isModelSize || Boolean(downloadHref);
+  const showDownloadRow = Boolean(downloadHref);
 
   const frameClass = hasImage
     ? "relative w-full bg-white"

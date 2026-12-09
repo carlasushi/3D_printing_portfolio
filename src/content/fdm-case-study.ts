@@ -7,7 +7,13 @@ export type OptimizationDetail =
   | { type: "specs"; items: string[] }
   | { type: "result"; text: string }
   | { type: "reference"; href: string; label: string }
-  | { type: "script" };
+  | { type: "script" }
+  | {
+      type: "download";
+      label: string;
+      href?: string;
+      fileName?: string;
+    };
 
 export type OptimizationBlock = {
   number: string;
@@ -24,6 +30,8 @@ export type EvidenceImage = {
   downloadHref?: string;
   downloadFileName?: string;
   downloadLabel?: string;
+  /** Lead media shown above print specs (build plate / slicer preview). */
+  placement?: "lead" | "gallery";
 };
 
 export type ScriptAccordion = {
@@ -57,10 +65,18 @@ export type FdmCaseStudy = {
   overview: ProjectOverview;
   /** Optional override for the Print Specifications heading. */
   printerSpecsHeading?: string;
+  /** Optional override for the Print Adjustments heading. */
+  adjustmentsHeading?: string;
   printerSpecs: Specification[];
   optimizations: OptimizationBlock[];
-  plasterMoldProduction: PlasterMoldProduction;
-  script: ScriptAccordion;
+  /** Standalone sliced-file download (shown under Print Adjustments, not as an accordion). */
+  printFileDownload?: {
+    label: string;
+    href: string;
+    fileName?: string;
+  };
+  plasterMoldProduction?: PlasterMoldProduction;
+  script?: ScriptAccordion;
   evidence: EvidenceImage[];
   workflow: string;
   skills: string[];
@@ -350,5 +366,99 @@ export const scorpionPorcelainFdmCaseStudy: FdmCaseStudy = {
     "Support interface tuning",
     "Thin-wall fabrication",
     "Post-processing and demolding",
+  ],
+};
+
+/** Scorpion resin path — MSLA / CHITUBOX (same documentation layout as FDM). */
+export const scorpionResinCaseStudy: FdmCaseStudy = {
+  projectTitle: "Resin Print",
+  overview: {
+    summary: "MSLA printing · Anycubic Photon Mono · CHITUBOX",
+    workflow: "Hollow + drain · CHITUBOX supports · MSLA print · Cure",
+  },
+  printerSpecsHeading: "Print Setup",
+  adjustmentsHeading: "Print Adjustments",
+  printerSpecs: [
+    { label: "Printer", value: "Anycubic Photon Mono" },
+    { label: "Slicer", value: "CHITUBOX" },
+    { label: "Resin", value: "Anycubic ABS-Like Resin+ (transparent)" },
+    { label: "UV wavelength", value: "365–405 nm" },
+    { label: "Layer height", value: "0.05 mm" },
+    { label: "Normal exposure", value: "2 seconds" },
+    { label: "Bottom exposure", value: "35 seconds" },
+    { label: "Bottom layers", value: "6" },
+    { label: "Lifting distance", value: "6 mm" },
+    { label: "Estimated print time", value: "2 h 14 min 41 sec" },
+    { label: "Resin volume", value: "3.417 ml" },
+    { label: "Estimated weight", value: "3.759 g" },
+  ],
+  optimizations: [
+    {
+      number: "01",
+      title: "Hollowing and drainage",
+      summary: "Hollowed model · two drainage holes",
+      details: [
+        {
+          type: "bullets",
+          items: [
+            "Model hollowed before slicing to reduce resin usage",
+            "Two drainage holes added to allow uncured resin to escape from the internal cavity",
+          ],
+        },
+      ],
+    },
+    {
+      number: "02",
+      title: "Island detection and support strategy",
+      summary: "CHITUBOX islands · manual leg and tail supports",
+      details: [
+        {
+          type: "bullets",
+          items: [
+            "Island detection performed in CHITUBOX",
+            "Manual supports added to the legs and tail",
+            "Supports positioned to stabilize delicate projecting geometry",
+          ],
+        },
+      ],
+    },
+    {
+      number: "03",
+      title: "Exposure settings",
+      summary: "2 s normal · 35 s bottom · 6 bottom layers",
+      details: [
+        {
+          type: "bullets",
+          items: [
+            "Normal exposure: 2 seconds per regular layer",
+            "Bottom exposure: 35 seconds for the first 6 layers to secure adhesion to the build plate",
+            "Clear resin bottom exposure typically falls between 25–35 seconds; 35 s chosen for this print",
+          ],
+        },
+      ],
+    },
+  ],
+  printFileDownload: {
+    label: "DOWNLOAD SCORPION.PWMO",
+    href: "/models/scorpion/scorpion.pwmo",
+    fileName: "scorpion.pwmo",
+  },
+  evidence: [
+    {
+      label: "CHITUBOX / MODEL AND SUPPORT PREVIEW",
+      description:
+        "Scorpion model with supports on the Anycubic Photon Mono build volume in CHITUBOX.",
+      imageHref: "/images/scorpion/chitubox-support-preview.jpg",
+      placement: "lead",
+    },
+  ],
+  workflow: "Hollow + drain → CHITUBOX supports → MSLA print → Cure",
+  skills: [
+    "MSLA resin printing",
+    "CHITUBOX slicing",
+    "Model hollowing and drainage",
+    "Island detection",
+    "Manual support placement",
+    "Exposure tuning",
   ],
 };
