@@ -22,6 +22,14 @@ type ModelViewerProps = {
   label?: string;
   /** Landing / reset camera on the fitted sphere. */
   initialView?: ModelInitialView;
+  /** Hide the rotate hint and zoom controls. */
+  showControls?: boolean;
+  /** Replace the file material with a flat clay color, as a hex string. */
+  shadeColor?: string;
+  /** Keep the file color from blowing out under the studio lights. */
+  naturalColor?: boolean;
+  /** Frame at a shared size and shade with the crab / scorpion glass material. */
+  uniformFrame?: boolean;
 };
 
 type ViewerApi = {
@@ -55,6 +63,10 @@ export function ModelViewer({
   className = "",
   label = "Interactive 3D model",
   initialView,
+  showControls = true,
+  shadeColor,
+  naturalColor = false,
+  uniformFrame = false,
 }: ModelViewerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<ViewerApi | null>(null);
@@ -101,15 +113,19 @@ export function ModelViewer({
     const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = environment;
 
-    const ambient = new THREE.AmbientLight(0xffffff, 0.35);
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xd0d0d0, 0.55);
-    const key = new THREE.DirectionalLight(0xffffff, 1.15);
+    const ambient = new THREE.AmbientLight(0xffffff, naturalColor ? 0.62 : 0.35);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xc8c8c8, naturalColor ? 0.08 : 0.55);
+    const key = new THREE.DirectionalLight(0xffffff, naturalColor ? 0.28 : 1.15);
     key.position.set(4.5, 7, 3.5);
-    const fill = new THREE.DirectionalLight(0xffffff, 0.45);
+    const fill = new THREE.DirectionalLight(0xffffff, naturalColor ? 0.08 : 0.45);
     fill.position.set(-5, 2.5, -2);
-    const rim = new THREE.DirectionalLight(0xffffff, 0.55);
+    const rim = new THREE.DirectionalLight(0xffffff, naturalColor ? 0.06 : 0.55);
     rim.position.set(-2, 4, -5);
     scene.add(ambient, hemi, key, fill, rim);
+    if (naturalColor) {
+      renderer.toneMapping = THREE.LinearToneMapping;
+      renderer.toneMappingExposure = 1;
+    }
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -197,7 +213,77 @@ export function ModelViewer({
           return;
         }
         modelRoot = gltf.scene;
+        const shade = shadeColor
+          ? new THREE.MeshStandardMaterial({
+              color: shadeColor,
+              roughness: 0.64,
+              metalness: 0.04,
+            })
+          : null;
+        let nomadGroups: number[][] | null = null;
+        modelRoot.traverse((object) => {
+          const nomad = (
+            object.userData as { nomad?: { groups?: { color?: number[] }[] } }
+          ).nomad;
+          if (nomad?.groups) {
+            nomadGroups = nomad.groups.map((group) => group.color ?? [1, 1, 1]);
+          }
+          const mesh = object as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          if (shade || !mesh.geometry.getAttribute("normal")) {
+            mesh.geometry.computeVertexNormals();
+          }
+          if (shade) mesh.material = shade;
+          if (naturalColor && !shade && mesh.material && "color" in mesh.material) {
+            const source = mesh.material as THREE.MeshStandardMaterial;
+            const groupIndex = (
+              mesh.geometry.userData as { nomad?: { group?: number } }
+            ).nomad?.group;
+            const groupColor =
+              nomadGroups && typeof groupIndex === "number"
+                ? nomadGroups[groupIndex]
+                : null;
+            mesh.material = new THREE.MeshLambertMaterial({
+              color: groupColor
+                ? new THREE.Color(groupColor[0], groupColor[1], groupColor[2])
+                : source.color,
+              vertexColors: groupColor ? false : source.vertexColors === true,
+              side: source.side,
+            });
+          }
+        });
         scene.add(modelRoot);
+        if (uniformFrame) {
+          modelRoot.traverse((object) => {
+            const mesh = object as THREE.Mesh;
+            if (!mesh.isMesh) return;
+            if (!mesh.geometry.getAttribute("normal")) {
+              mesh.geometry.computeVertexNormals();
+            }
+            const previous = mesh.material;
+            mesh.material = new THREE.MeshPhysicalMaterial({
+              color: 0xffffff,
+              metalness: 0,
+              roughness: 0,
+              transmission: 1,
+              thickness: 0,
+              ior: 2.077,
+              specularIntensity: 1.411,
+              specularColor: new THREE.Color(0xffffff),
+              side: THREE.DoubleSide,
+              vertexColors: true,
+            });
+            const materials = Array.isArray(previous) ? previous : [previous];
+            for (const material of materials) material?.dispose();
+          });
+          modelRoot.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(modelRoot);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          modelRoot.scale.multiplyScalar(1 / maxDim);
+          modelRoot.updateMatrixWorld(true);
+        }
         fitCameraToObject(modelRoot);
         setStatus("ready");
       },
@@ -257,7 +343,7 @@ export function ModelViewer({
         host.removeChild(renderer.domElement);
       }
     };
-  }, [src, initialView?.polarDeg, initialView?.azimuthDeg, initialView?.distanceScale]);
+  }, [src, shadeColor, naturalColor, uniformFrame, initialView?.polarDeg, initialView?.azimuthDeg, initialView?.distanceScale]);
 
   return (
     <div className={`relative isolate overflow-hidden bg-white ${className}`}>
@@ -284,6 +370,7 @@ export function ModelViewer({
         </div>
       ) : null}
 
+      {showControls ? (
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-4">
         <p className="max-w-[12rem] text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/55 sm:max-w-none sm:text-[10px]">
           Drag to rotate · Scroll to zoom
@@ -300,6 +387,7 @@ export function ModelViewer({
           </ControlButton>
         </div>
       </div>
+      ) : null}
     </div>
   );
 }

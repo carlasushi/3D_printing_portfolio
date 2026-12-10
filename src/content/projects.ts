@@ -294,7 +294,7 @@ export const projects: Project[] = [
     index: "PROJECT 01",
     title: "Crab",
     teaser: "",
-    series: "STL | PLA | plaster mold | slip cast",
+    series: "PLA | plaster mold | porcelain",
     coverGlb: "/models/crab/crab.glb",
     // Three-quarter top-down — into the bowl, handle toward the back.
     // Desktop catalog: tighter crop, crab fills more of the card.
@@ -357,7 +357,7 @@ export const projects: Project[] = [
     index: "PROJECT 02",
     title: "Scorpion",
     teaser: "Two end outputs — resin + porcelain",
-    series: "STL | resin print | PLA | plaster mold | slip cast",
+    series: "resin | PLA | plaster mold | porcelain",
     coverGlb: "/models/scorpion/scorpion.glb",
     coverView: { polarDeg: 48, azimuthDeg: 32 },
     signals: ["San Francisco", "Two end outputs"],

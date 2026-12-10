@@ -61,6 +61,16 @@ a:focus-visible {
   color: var(--link-hover);
 }
 
+a.other-projects-card:hover,
+a.other-projects-card:focus-visible {
+  color: inherit;
+}
+
+a.other-projects-card:hover .link-ref,
+a.other-projects-card:focus-visible .link-ref {
+  color: var(--link-hover);
+}
+
 a:focus-visible {
   outline: 1px solid var(--ink);
   outline-offset: 3px;

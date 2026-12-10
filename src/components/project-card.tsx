@@ -119,12 +119,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
             {project.series}
           </p>
         ) : null}
-
-        {project.signals && project.signals.length > 0 ? (
-          <p className="pt-1 text-[0.78rem] uppercase tracking-[-0.01em] text-ink">
-            {project.signals[0]}
-          </p>
-        ) : null}
       </div>
     </article>
   );
