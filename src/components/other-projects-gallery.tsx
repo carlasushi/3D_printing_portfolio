@@ -73,10 +73,8 @@ function PieceCard({
       }}
     >
       <div
-        className={`relative aspect-square w-full overflow-hidden border bg-white transition-[box-shadow,border-color] duration-300 ease-out ${
-          hovered || open
-            ? "border-ink shadow-[inset_0_0_0_1px_rgba(17,17,17,0.9)]"
-            : "border-ink/20"
+        className={`relative aspect-square w-full overflow-hidden bg-white transition-[box-shadow] duration-300 ease-out ${
+          hovered ? "shadow-[inset_0_0_0_1px_rgba(17,17,17,0.16)]" : ""
         }`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}

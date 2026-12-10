@@ -40,15 +40,12 @@ const navType =
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const showNav = pathname !== "/other-projects";
 
   return (
     <header className="border-b border-ink">
       <div className="flex items-center justify-between gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7">
         <SiteLogo />
 
-        {showNav ? (
-        <>
         <nav
           aria-label="Primary"
           className="hidden flex-1 items-center justify-center gap-7 md:flex"
@@ -76,11 +73,8 @@ export function SiteHeader() {
           className="hidden w-[7.5rem] sm:block sm:w-[9.5rem] md:w-[5.6rem]"
           aria-hidden="true"
         />
-        </>
-        ) : null}
       </div>
 
-      {showNav ? (
       <nav
         aria-label="Primary mobile"
         className="flex items-center gap-5 overflow-x-auto border-t border-ink px-4 py-3 md:hidden"
@@ -102,7 +96,6 @@ export function SiteHeader() {
           );
         })}
       </nav>
-      ) : null}
     </header>
   );
 }
