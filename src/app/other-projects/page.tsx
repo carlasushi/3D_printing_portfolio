@@ -31,7 +31,7 @@ const pieces = [
 
 export default function OtherProjectsPage() {
   return (
-    <main className="w-full flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+    <main className="w-full flex-1 px-4 pt-8 pb-20 sm:px-6 sm:pt-10 sm:pb-28 lg:px-8 lg:pt-12 lg:pb-36">
       <div className="mb-8 border-b border-ink pb-6 sm:mb-10">
         <Link
           href="/"

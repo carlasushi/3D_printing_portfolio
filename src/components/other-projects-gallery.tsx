@@ -25,7 +25,6 @@ function PieceCard({
   const frameRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLElement>(null);
   const number = String(index + 1).padStart(2, "0");
-  const place = index < 3 ? "lg:col-span-2" : "lg:col-span-2 lg:col-start-3";
 
   useEffect(() => {
     if (!hovered) return;
@@ -49,7 +48,7 @@ function PieceCard({
       tabIndex={0}
       aria-expanded={open}
       data-porcelain-open={open ? "" : undefined}
-      className={`group flex h-full cursor-pointer flex-col ${place}`}
+      className="group flex h-full cursor-pointer flex-col"
       onClick={onToggle}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -148,7 +147,7 @@ export function OtherProjectsGallery({ pieces }: { pieces: OtherPiece[] }) {
   }, [openTitle]);
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl grid-cols-1 items-stretch gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-6">
+    <div className="grid w-full grid-cols-1 items-stretch gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
       {pieces.map((piece, index) => (
         <PieceCard
           key={piece.title}
