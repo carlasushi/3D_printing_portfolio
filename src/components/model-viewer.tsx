@@ -208,11 +208,15 @@ export function ModelViewer({
       initialTarget.copy(controls.target);
     };
 
+    let scrollSpin = 0;
+
     apiRef.current = {
       reset: () => {
         camera.position.copy(initialCamera);
         controls.target.copy(initialTarget);
         controls.update();
+        scrollSpin = 0;
+        if (modelRoot) modelRoot.rotation.y = 0;
       },
       zoomIn: () => {
         const offset = camera.position.clone().sub(controls.target);
@@ -341,8 +345,29 @@ export function ModelViewer({
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
 
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lastScrollY = window.scrollY;
+    const onScroll = () => {
+      const nextScrollY = window.scrollY;
+      const delta = nextScrollY - lastScrollY;
+      lastScrollY = nextScrollY;
+      if (!coarse || reduceMotion || touchTurnRef.current || !modelRoot || delta === 0) return;
+      const rect = host.getBoundingClientRect();
+      const viewHeight = window.innerHeight || 1;
+      if (rect.bottom < 0 || rect.top > viewHeight) return;
+      const center = (rect.top + rect.bottom) / 2;
+      const visibility = 1 - Math.min(Math.abs(center - viewHeight / 2) / viewHeight, 1);
+      scrollSpin += delta * 0.008 * (0.35 + visibility);
+    };
+    if (coarse && !reduceMotion) {
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
+
     const renderLoop = () => {
       frameId = window.requestAnimationFrame(renderLoop);
+      if (modelRoot && coarse && !reduceMotion && !touchTurnRef.current) {
+        modelRoot.rotation.y += (scrollSpin - modelRoot.rotation.y) * 0.18;
+      }
       controls.update();
       renderer.render(scene, camera);
     };
@@ -351,6 +376,7 @@ export function ModelViewer({
     return () => {
       disposed = true;
       window.cancelAnimationFrame(frameId);
+      window.removeEventListener("scroll", onScroll);
       resizeObserver.disconnect();
       apiRef.current = null;
       syncTouchRef.current = null;
@@ -413,7 +439,7 @@ export function ModelViewer({
           {coarsePointer
             ? touchTurn
               ? "Drag to turn"
-              : "Swipe to scroll"
+              : "Scroll to turn"
             : "Drag to rotate · Scroll to zoom"}
         </p>
         <div className="pointer-events-auto flex gap-1.5">
