@@ -55,12 +55,12 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:thin]">
+        <div className="pb-1 lg:overflow-x-auto lg:[-ms-overflow-style:none] lg:[scrollbar-width:thin]">
           <div
             className={
               project.layout === "cad"
-                ? "grid min-w-[640px] grid-cols-1 items-start gap-0 md:grid-cols-[1.35fr_1fr] lg:min-w-0"
-                : "grid min-w-[820px] grid-cols-[1fr_1.45fr_1fr] items-start gap-0 lg:min-w-0"
+                ? "grid grid-cols-1 items-start gap-0 md:grid-cols-[1.35fr_1fr] lg:min-w-0"
+                : "grid grid-cols-1 items-start gap-0 lg:min-w-[820px] lg:grid-cols-[1fr_1.45fr_1fr]"
             }
           >
             {project.stages.map((stage) => (

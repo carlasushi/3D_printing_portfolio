@@ -70,8 +70,13 @@ export function ModelViewer({
 }: ModelViewerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<ViewerApi | null>(null);
+  const touchTurnRef = useRef(false);
+  const syncTouchRef = useRef<(() => void) | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [coarsePointer, setCoarsePointer] = useState(false);
+  const [touchTurn, setTouchTurn] = useState(false);
+  touchTurnRef.current = touchTurn;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -106,8 +111,25 @@ export function ModelViewer({
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
-    renderer.domElement.style.touchAction = "none";
     host.appendChild(renderer.domElement);
+
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const canvas = renderer.domElement;
+    const applyTouch = () => {
+      const turning = coarse && touchTurnRef.current;
+      const action = !coarse || turning ? "none" : "pan-y";
+      canvas.style.touchAction = action;
+      host.style.touchAction = action;
+    };
+    const blockPageScrollSteal = (event: PointerEvent) => {
+      if (!coarse || touchTurnRef.current) return;
+      if (event.pointerType !== "touch") return;
+      event.stopImmediatePropagation();
+    };
+    applyTouch();
+    syncTouchRef.current = applyTouch;
+    canvas.addEventListener("pointerdown", blockPageScrollSteal, true);
+    canvas.addEventListener("pointermove", blockPageScrollSteal, true);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -331,6 +353,9 @@ export function ModelViewer({
       window.cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
       apiRef.current = null;
+      syncTouchRef.current = null;
+      canvas.removeEventListener("pointerdown", blockPageScrollSteal, true);
+      canvas.removeEventListener("pointermove", blockPageScrollSteal, true);
       controls.dispose();
       if (modelRoot) {
         scene.remove(modelRoot);
@@ -344,6 +369,18 @@ export function ModelViewer({
       }
     };
   }, [src, shadeColor, naturalColor, uniformFrame, initialView?.polarDeg, initialView?.azimuthDeg, initialView?.distanceScale]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(pointer: coarse)");
+    const update = () => setCoarsePointer(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    syncTouchRef.current?.();
+  }, [touchTurn]);
 
   return (
     <div className={`relative isolate overflow-hidden bg-white ${className}`}>
@@ -373,9 +410,21 @@ export function ModelViewer({
       {showControls ? (
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-4">
         <p className="max-w-[12rem] text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/55 sm:max-w-none sm:text-[10px]">
-          Drag to rotate · Scroll to zoom
+          {coarsePointer
+            ? touchTurn
+              ? "Drag to turn"
+              : "Swipe to scroll"
+            : "Drag to rotate · Scroll to zoom"}
         </p>
         <div className="pointer-events-auto flex gap-1.5">
+          {coarsePointer ? (
+            <ControlButton
+              label={touchTurn ? "Done turning" : "Rotate model"}
+              onClick={() => setTouchTurn((value) => !value)}
+            >
+              {touchTurn ? "Done" : "Rotate"}
+            </ControlButton>
+          ) : null}
           <ControlButton label="Zoom out" onClick={() => apiRef.current?.zoomOut()}>
             −
           </ControlButton>
